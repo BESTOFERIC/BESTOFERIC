@@ -1,136 +1,125 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071426">
-  <title>LIBRE RADIO TURF — Tableau de bord</title>
-  <style>
-    :root{--bg:#071426;--panel:#10233b;--panel2:#0b1b30;--gold:#e4bd68;--blue:#36b9ef;--muted:#a9b8ca;--line:#29415d}
-    *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(ellipse at 80% 0%,#15385a 0,transparent 38%),var(--bg);color:#f5f7fb;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-    header{padding:28px max(20px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);background:#071426d9}
-    .eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.18em}
-    h1{margin:5px 0;color:var(--gold);font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.04em}
-    header p{margin:0;color:var(--muted)}
-    nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-    nav a{color:#eaf3ff;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.9rem}
-    nav a:hover{border-color:var(--blue);color:var(--blue)}
-    main{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
-    .hero{padding:26px;border:1px solid #426080;border-radius:20px;background:linear-gradient(115deg,#102b49,#0b1a2c 70%);box-shadow:0 18px 50px #0003}
-    .hero h2{margin:0 0 8px;font-size:1.55rem}
-    .hero strong{color:var(--gold)}
-    .hero p{margin:0;color:var(--muted)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;margin-top:20px}
-    section.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
-    h2{font-size:1.2rem;margin:0 0 14px}
-    label{display:block;color:var(--muted);font-size:.88rem;margin:10px 0 5px}
-    input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:white;font:inherit}
-    input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
-    button{margin-top:14px;padding:11px 16px;border:0;border-radius:9px;background:var(--gold);color:#172235;font-weight:800;font:inherit;cursor:pointer}
-    button:hover{filter:brightness(1.08)}
-    .secondary{background:#183b5c;color:#eaf5ff;border:1px solid #356184}
-    .muted{color:var(--muted)}
-    .course-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-    .tag{padding:5px 9px;border-radius:999px;background:#183b5c;color:#d9efff;font-size:.82rem}
-    .horse-list{display:grid;gap:8px;margin-top:12px}
-    .horse{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
-    .horse small{color:var(--muted)}
-    .combos{display:grid;gap:10px}
-    .combo{padding:12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
-    .combo b{display:block;color:var(--gold);letter-spacing:.06em}
-    footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:var(--muted);font-size:.85rem}
-    @media(max-width:520px){header{padding:22px 18px}main{padding:20px 14px 40px}.hero{padding:20px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>LIBRE RADIO TURF — La roue des récurrences</title>
+<style>
+:root{--bg:#071426;--panel:#10233b;--panel2:#0b1b30;--gold:#e4bd68;--blue:#36b9ef;--muted:#a9b8ca;--line:#29415d;--green:#65d6a1;--orange:#ffc46b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#15385a 0,transparent 38%),var(--bg);color:#f5f7fb;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:25px max(18px,calc((100% - 1160px)/2));border-bottom:1px solid var(--line);background:#071426eF}
+.eyebrow{color:var(--blue);font-size:.76rem;font-weight:800;letter-spacing:.18em}h1{margin:5px 0;color:var(--gold);font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.04em}header p{margin:0;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}nav a{color:#eaf3ff;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:.88rem}nav a:hover{border-color:var(--blue);color:var(--blue)}
+main{max-width:1160px;margin:auto;padding:25px 18px 55px}.hero{padding:23px;border:1px solid #426080;border-radius:18px;background:linear-gradient(115deg,#102b49,#0b1a2c 70%);box-shadow:0 18px 50px #0003}.hero h2{margin:0 0 7px}.hero strong{color:var(--gold)}.hero p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:17px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin-top:17px}.grid .card{margin-top:0}h2{font-size:1.16rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 8px;color:var(--gold)}
+label{display:block;color:var(--muted);font-size:.85rem;margin:9px 0 4px}input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:white;font:inherit}input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
+button{margin:10px 7px 0 0;padding:10px 14px;border:0;border-radius:8px;background:var(--gold);color:#172235;font-weight:800;font:inherit;cursor:pointer}button:hover{filter:brightness(1.08)}button.secondary{background:#183b5c;color:#eaf5ff;border:1px solid #356184}button.danger{background:#5b2833;color:#fff;border:1px solid #9a4657}
+.muted{color:var(--muted)}.small{font-size:.82rem}.tag{display:inline-block;padding:4px 8px;border-radius:999px;background:#183b5c;color:#d9efff;font-size:.8rem;margin:3px 4px 3px 0}.notice{padding:11px 13px;border-radius:9px;background:#132d48;border:1px solid #315779;color:#d9eafa;margin:10px 0}.warning{border-color:#8b6532;background:#382b19;color:#ffe0a6}.good{border-color:#286b52;background:#12392d;color:#c5f6df}
+.horse-list,.history-list{display:grid;gap:8px;margin-top:12px}.horse,.history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 11px;background:var(--panel2);border:1px solid var(--line);border-radius:9px}.horse small{display:block;color:var(--muted)}.horse button,.history-item button{margin:0;padding:6px 9px;font-size:.8rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin:12px 0}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}.stat b{display:block;color:var(--gold);font-size:1.35rem}.formula{padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin:9px 0}.formula strong{color:var(--gold)}.formula.primary{border-color:#b58d45;background:#2c271d}.bar{height:8px;background:#243a51;border-radius:9px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--blue)}
+footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:var(--muted);font-size:.84rem}
+@media(max-width:520px){header{padding:20px 15px}main{padding:18px 12px 40px}.hero{padding:18px}.card{padding:15px}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="eyebrow">ANALYSE • OBSERVATION • DÉCRYPTAGE</div>
-    <h1>LIBRE RADIO TURF</h1>
-    <p>Je ne parie pas. Je lis.</p>
-    <nav aria-label="Navigation principale">
-      <a href="#accueil">Accueil</a><a href="#course">Ma course</a><a href="#partants">Partants</a><a href="#combinaisons">Combinaisons</a>
-    </nav>
-  </header>
-  <main>
-    <section class="hero" id="accueil">
-      <h2>Bienvenue dans votre <strong>espace de lecture hippique</strong>.</h2>
-      <p>Une première version pour saisir une course, ajouter ses partants et retrouver vos combinaisons de référence. Les informations sont saisies manuellement : aucune cote ni aucun résultat n'est inventé.</p>
-    </section>
-    <div class="grid">
-      <section class="card" id="course">
-        <h2>01 — Informations de la course</h2>
-        <form id="courseForm">
-          <label for="raceName">Nom de la course</label><input id="raceName" placeholder="Ex. Prix de Giverny" required>
-          <label for="track">Hippodrome</label><input id="track" placeholder="Ex. Deauville">
-          <label for="raceDate">Date</label><input id="raceDate" type="date">
-          <label for="raceTime">Heure de départ</label><input id="raceTime" type="time">
-          <button type="submit">Enregistrer la course</button>
-        </form>
-        <div id="courseSummary" class="course-summary"><span class="muted">Aucune course renseignée pour le moment.</span></div>
-      </section>
-      <section class="card" id="partants">
-        <h2>02 — Ajouter un partant</h2>
-        <form id="horseForm">
-          <label for="horseNumber">Numéro du cheval</label><input id="horseNumber" type="number" min="1" max="99" placeholder="Ex. 7" required>
-          <label for="horseName">Nom du cheval</label><input id="horseName" placeholder="Nom du cheval" required>
-          <label for="horseSex">Sexe</label><select id="horseSex"><option value="">Non renseigné</option><option>Femelle</option><option>Mâle</option><option>Hongre</option></select>
-          <label for="horseAge">Âge</label><input id="horseAge" type="number" min="2" max="30" placeholder="Ex. 5">
-          <label for="horseOdds">Cote observée</label><input id="horseOdds" placeholder="Ex. 8/1">
-          <button type="submit">Ajouter le partant</button>
-        </form>
-        <div id="horseList" class="horse-list"><p class="muted">Aucun partant ajouté.</p></div>
-      </section>
-    </div>
-    <section class="card" id="combinaisons" style="margin-top:18px">
-      <h2>03 — Combinaisons de référence</h2>
-      <p class="muted">Vos repères habituels, affichés comme pistes d'observation et non comme garantie de résultat.</p>
-      <div class="grid combos">
-        <div class="combo"><b>Couple placé / gagnant / Formule 2/4</b>1 – 7 – 8 – 3<br>9 – 5 – 3 – 1</div>
-        <div class="combo"><b>Priorité Formule 2/4 ou Couple placé</b>13 – 2 – 7 – 4</div>
-        <div class="combo"><b>Simple gagnant ou Formule 2/4</b>11 – 12 – 14 – 15</div>
-        <div class="combo"><b>Autres repères</b>10 – 5 – 2 · 6 – 9<br>Simple placé : 4 et 2</div>
-      </div>
-    </section>
-    <p class="muted" style="margin-top:18px;font-size:.88rem">Version 1 — Les données saisies restent dans cette page uniquement. La sauvegarde durable et l'historique seront ajoutés dans une prochaine étape.</p>
-  </main>
-  <footer>LIBRE RADIO TURF · Observer, comparer, décrypter.</footer>
-  <script>
-    const courseForm=document.getElementById('courseForm');
-    const horseForm=document.getElementById('horseForm');
-    const courseSummary=document.getElementById('courseSummary');
-    const horseList=document.getElementById('horseList');
-    const horses=[];
-    courseForm.addEventListener('submit',event=>{
-      event.preventDefault();
-      const name=document.getElementById('raceName').value.trim();
-      const track=document.getElementById('track').value.trim();
-      const date=document.getElementById('raceDate').value;
-      const time=document.getElementById('raceTime').value;
-      courseSummary.replaceChildren();
-      [name,track,date,time].filter(Boolean).forEach(value=>{
-        const tag=document.createElement('span');tag.className='tag';tag.textContent=value;courseSummary.append(tag);
-      });
-      if(!courseSummary.children.length) courseSummary.textContent='Aucune information renseignée.';
-    });
-    horseForm.addEventListener('submit',event=>{
-      event.preventDefault();
-      const number=document.getElementById('horseNumber').value;
-      const name=document.getElementById('horseName').value.trim();
-      const sex=document.getElementById('horseSex').value;
-      const age=document.getElementById('horseAge').value;
-      const odds=document.getElementById('horseOdds').value.trim();
-      horses.push({number,name,sex,age,odds});
-      horseList.replaceChildren();
-      horses.sort((a,b)=>Number(a.number)-Number(b.number)).forEach(horse=>{
-        const item=document.createElement('div');item.className='horse';
-        const left=document.createElement('strong');left.textContent=horse.number+' — '+horse.name;
-        const right=document.createElement('small');right.textContent=[horse.sex,horse.age?horse.age+' ans':'',horse.odds?'Cote '+horse.odds:''].filter(Boolean).join(' · ');
-        item.append(left,right);horseList.append(item);
-      });
-      horseForm.reset();
-      document.getElementById('horseNumber').focus();
-    });
-  </script>
-</body>
-</html>
+<header><div class="eyebrow">ANALYSE • OBSERVATION • DÉCRYPTAGE</div><h1>LIBRE RADIO TURF</h1><p>Je ne parie pas. Je lis.</p>
+<nav><a href="#accueil">Accueil</a><a href="#course">Ma course</a><a href="#partants">Partants</a><a href="#arrivee">Arrivée</a><a href="#roue">Roue des récurrences</a><a href="#historique">Historique</a></nav></header>
+<main>
+<section class="hero" id="accueil"><h2>Bienvenue dans votre <strong>espace de lecture hippique</strong>.</h2><p>Enregistrez vos courses, leurs partants et leurs arrivées officielles. La roue compare les observations et propose une orientation expliquée. Analyse limitée aux pelotons de 5 à 15 partants.</p></section>
+<div class="notice good" id="saveStatus" role="status">Sauvegarde automatique activée sur cet appareil.</div>
+<div class="grid">
+<section class="card" id="course"><h2>01 — Informations de la course</h2>
+<form id="courseForm">
+<label for="raceName">Nom de la course</label><input id="raceName" placeholder="Ex. Prix de Giverny" required>
+<label for="track">Hippodrome</label><input id="track" placeholder="Ex. Deauville">
+<label for="raceDate">Date</label><input id="raceDate" type="date" required>
+<label for="raceTime">Heure de départ</label><input id="raceTime" type="time">
+<label for="discipline">Discipline</label><select id="discipline"><option value="Non précisée">Non précisée</option><option>Plat</option><option>Trot attelé</option><option>Trot monté</option><option>Obstacle</option></select>
+<button type="submit">Enregistrer les informations</button>
+</form><div id="courseSummary" class="muted small">Aucune course renseignée.</div></section>
+<section class="card" id="partants"><h2>02 — Ajouter un partant</h2>
+<form id="horseForm">
+<label for="horseNumber">Numéro du cheval</label><input id="horseNumber" type="number" min="1" max="99" required>
+<label for="horseName">Nom du cheval</label><input id="horseName" required placeholder="Nom du cheval">
+<label for="horseSex">Sexe</label><select id="horseSex"><option value="">Non renseigné</option><option>Femelle</option><option>Mâle</option><option>Hongre</option></select>
+<label for="horseAge">Âge</label><input id="horseAge" type="number" min="2" max="30" placeholder="Ex. 5">
+<label for="horseCoat">Robe</label><select id="horseCoat"><option value="">Non renseignée</option><option>Bai</option><option>Baie</option><option>Brun</option><option> alezan</option><option>Gris</option><option>Blanc</option><option>Noir</option><option>Autre</option></select>
+<label for="horseOdds">Cote observée (ex. 8/1 ou 3,5)</label><input id="horseOdds" placeholder="Ex. 8/1">
+<button type="submit">Ajouter le partant</button>
+</form><div id="horseCount" class="muted small">0 partant</div><div id="horseList" class="horse-list"><p class="muted">Aucun partant ajouté.</p></div></section>
+</div>
+<section class="card" id="arrivee"><h2>03 — Arrivée officielle</h2><p class="muted small">Après la course, saisissez les numéros dans l'ordre officiel. Exemple : 4, 7, 2, 10. Les données ne sont archivées qu'après votre validation.</p>
+<label for="finishOrder">Ordre d'arrivée (numéros séparés par des virgules)</label><input id="finishOrder" placeholder="Ex. 4, 7, 2, 10">
+<button id="archiveRace">Archiver cette course et son arrivée</button><button class="secondary" id="clearCurrent">Effacer la course en cours</button><div id="archiveMessage" class="muted small"></div></section>
+<section class="card" id="combinaisons"><h2>04 — Vos combinaisons de référence</h2><p class="muted small">Ces repères historiques sont conservés dans l'application. Ils ne constituent pas une garantie de résultat.</p>
+<div class="grid">
+<div class="formula"><strong>Couple placé / gagnant / Formule 2/4</strong><br>1 – 7 – 8 – 3<br>9 – 5 – 3 – 1</div>
+<div class="formula"><strong>Priorité Formule 2/4 ou Couple placé</strong><br>13 – 2 – 7 – 4</div>
+<div class="formula"><strong>Simple gagnant ou Formule 2/4</strong><br>11 – 12 – 14 – 15</div>
+<div class="formula"><strong>Signaux rouges et autres repères</strong><br>10 – 5 – 2 · 6 – 9<br>Simple placé : 4 et 2</div>
+</div></section>
+<section class="card" id="roue"><h2>05 — La ROUE DES RÉCURRENCES</h2><p class="muted small">L'analyse se déclenche sur la course en cours. Il faut au moins 5 partants et au maximum 15. Les tendances sont descriptives : elles ne prédisent pas avec certitude l'arrivée.</p>
+<div id="wheelOutput"><div class="notice">Renseignez une course, ajoutez ses partants et leurs cotes pour lancer la lecture.</div></div><button id="analyzeWheel">Analyser ma course</button></section>
+<section class="card" id="historique"><h2>06 — Mémoire des courses</h2><p class="muted small">Les courses archivées servent à calculer les récurrences. Les données restent enregistrées dans le stockage local de ce navigateur.</p><div id="historyStats" class="stats"></div><div id="historyList" class="history-list"><p class="muted">Aucune course archivée pour le moment.</p></div><button class="secondary" id="exportData">Exporter mes données (fichier JSON)</button><button class="danger" id="deleteHistory">Effacer tout l'historique</button></section>
+</main><footer>LIBRE RADIO TURF · Observer, comparer, décrypter.</footer>
+<script>
+const STORAGE_KEY='libreRadioTurf_v2';
+const $=id=>document.getElementById(id);
+let current={name:'',track:'',date:new Date().toISOString().slice(0,10),time:'',discipline:'Non précisée',horses:[],finish:[]};
+let history=[];
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');if(saved.current)current=saved.current;if(Array.isArray(saved.history))history=saved.history;}catch(e){console.warn('Lecture sauvegarde impossible',e);}
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({current,history}));$('saveStatus').textContent='Sauvegarde automatique effectuée sur cet appareil.';}catch(e){$('saveStatus').textContent='Stockage indisponible : pensez à exporter vos données.';}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function oddsValue(raw){if(!raw)return null;let s=String(raw).trim().replace(',','.');if(/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(s)){const p=s.split('/').map(Number);return p[0]/p[1];}const n=Number(s);return Number.isFinite(n)&&n>0?n:null;}
+function render(){
+$('raceName').value=current.name||'';$('track').value=current.track||'';$('raceDate').value=current.date||'';$('raceTime').value=current.time||'';$('discipline').value=current.discipline||'Non précisée';
+$('courseSummary').textContent=current.name?[current.name,current.track,current.date,current.time,current.discipline].filter(Boolean).join(' · '):'Aucune course renseignée.';
+$('horseCount').textContent=current.horses.length+' partant(s) saisi(s)'+(current.horses.length>15?' — limite dépassée':current.horses.length<5?' — minimum requis : 5':' — nombre admissible');
+$('horseList').innerHTML=current.horses.length?current.horses.slice().sort((a,b)=>a.number-b.number).map(h=>'<div class="horse"><div><b>'+esc(h.number)+' — '+esc(h.name)+'</b><small>'+[h.sex,h.age?h.age+' ans':'',h.coat?'Robe '+h.coat:'',h.odds?'Cote '+h.odds:''].filter(Boolean).map(esc).join(' · ')+'</small></div><button class="danger" data-remove="'+h.number+'" type="button">Retirer</button></div>').join(''):'<p class="muted">Aucun partant ajouté.</p>';
+$('finishOrder').value=(current.finish||[]).join(', ');
+renderHistory();persist();
+}
+$('courseForm').addEventListener('submit',e=>{e.preventDefault();current.name=$('raceName').value.trim();current.track=$('track').value.trim();current.date=$('raceDate').value;current.time=$('raceTime').value;current.discipline=$('discipline').value;render();});
+$('horseForm').addEventListener('submit',e=>{e.preventDefault();const number=Number($('horseNumber').value);if(current.horses.length>=15){alert('Maximum : 15 partants.');return;}if(current.horses.some(h=>h.number===number)){alert('Ce numéro existe déjà dans cette course.');return;}current.horses.push({number,name:$('horseName').value.trim(),sex:$('horseSex').value,age:$('horseAge').value?Number($('horseAge').value):null,coat:$('horseCoat').value.trim(),odds:$('horseOdds').value.trim()});$('horseForm').reset();render();$('horseNumber').focus();});
+$('horseList').addEventListener('click',e=>{const n=e.target.dataset.remove;if(n){current.horses=current.horses.filter(h=>h.number!==Number(n));render();}});
+$('finishOrder').addEventListener('change',()=>{current.finish=parseFinish($('finishOrder').value);persist();});
+function parseFinish(raw){return String(raw||'').split(/[;,\s]+/).map(x=>Number(x.trim())).filter(n=>Number.isInteger(n)&&n>0);}
+$('archiveRace').addEventListener('click',()=>{current.finish=parseFinish($('finishOrder').value);if(!current.name||!current.date){$('archiveMessage').textContent='Renseignez le nom et la date de la course.';return;}if(current.horses.length<5||current.horses.length>15){$('archiveMessage').textContent='Archivage analytique réservé aux courses de 5 à 15 partants.';return;}if(!current.finish.length||current.finish.some(n=>!current.horses.some(h=>h.number===n))){$('archiveMessage').textContent='Saisissez une arrivée officielle avec des numéros présents dans la liste des partants.';return;}const record={id:Date.now(),...JSON.parse(JSON.stringify(current)),savedAt:new Date().toISOString()};const existing=history.findIndex(x=>x.name===record.name&&x.date===record.date&&x.track===record.track);if(existing>=0){if(!confirm('Une course avec ce nom, cette date et cet hippodrome existe déjà. Remplacer son archive ?'))return;history[existing]=record;}else history.unshift(record);persist();renderHistory();$('archiveMessage').textContent='Course archivée. Elle entre maintenant dans la mémoire des récurrences.';});
+$('clearCurrent').addEventListener('click',()=>{if(!confirm('Effacer la course en cours ? Les archives ne seront pas supprimées.'))return;current={name:'',track:'',date:new Date().toISOString().slice(0,10),time:'',discipline:'Non précisée',horses:[],finish:[]};$('courseForm').reset();$('horseForm').reset();render();$('archiveMessage').textContent='Course en cours effacée.';});
+function renderHistory(){const count=history.length;const starters=history.reduce((s,r)=>s+(r.horses||[]).length,0);$('historyStats').innerHTML='<div class="stat"><b>'+count+'</b><span class="muted small">Courses archivées</span></div><div class="stat"><b>'+starters+'</b><span class="muted small">Partants enregistrés</span></div><div class="stat"><b>'+history.filter(r=>r.date&&Number(r.date.slice(8,10))<=7).length+'</b><span class="muted small">Courses du 1er au 7</span></div>';$('historyList').innerHTML=count?history.map(r=>'<div class="history-item"><div><b>'+esc(r.name)+'</b><div class="muted small">'+esc(r.date)+' · '+esc(r.track||'Hippodrome non précisé')+' · '+r.horses.length+' partants · Arrivée : '+esc((r.finish||[]).join(' – '))+'</div></div><button class="danger" data-delete="'+r.id+'" type="button">Supprimer</button></div>').join(''):'<p class="muted">Aucune course archivée pour le moment.</p>';}
+$('historyList').addEventListener('click',e=>{const id=e.target.dataset.delete;if(id&&confirm('Supprimer cette course de l’historique ?')){history=history.filter(r=>String(r.id)!==id);persist();renderHistory();}});
+$('deleteHistory').addEventListener('click',()=>{if(confirm('Supprimer définitivement toutes les courses archivées ? Pensez à exporter une copie avant.')){history=[];persist();renderHistory();}});
+$('exportData').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({current,history},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='libre-radio-turf-donnees.json';a.click();URL.revokeObjectURL(url);});
+function wheel(){
+const n=current.horses.length;if(n<5||n>15){$('wheelOutput').innerHTML='<div class="notice warning">Hors périmètre : l’analyse est réservée aux courses de 5 à 15 partants inclus.</div>';return;}
+const h=current.horses;const date=current.date?new Date(current.date+'T12:00:00'):new Date();const day=date.getDate();const early=day>=1&&day<=7;
+const ranked=h.map(x=>({...x,odd:oddsValue(x.odds)})).filter(x=>x.odd!==null).sort((a,b)=>a.odd-b.odd);const fav=ranked.slice(0,Math.min(6,ranked.length));const favNums=fav.map(x=>x.number);
+const sexCounts={},coatCounts={},ageCounts={};h.forEach(x=>{if(x.sex)sexCounts[x.sex]=(sexCounts[x.sex]||0)+1;if(x.coat)coatCounts[x.coat]=(coatCounts[x.coat]||0)+1;if(x.age)ageCounts[x.age]=(ageCounts[x.age]||0)+1;});
+const rareSex=Object.entries(sexCounts).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]);const rareCoat=Object.entries(coatCounts).filter(x=>x[1]<=2).sort((a,b)=>a[1]-b[1]);const maxAge=Math.max(0,...h.map(x=>Number(x.age)||0));const oldest=h.filter(x=>x.age&&Number(x.age)===maxAge);
+const calendarHistory=history.filter(r=>r.date&&((Number(r.date.slice(8,10))<=7)===early));const otherHistory=history.filter(r=>r.date&&((Number(r.date.slice(8,10))<=7)!==early));
+const histNum={};history.forEach(r=>(r.finish||[]).slice(0,4).forEach((num,i)=>{histNum[num]=(histNum[num]||0)+1;}));const histTotal=history.length;
+const red=[10,5,2].map(num=>({num,count:histNum[num]||0}));const redCurrent=h.filter(x=>[10,5,2].includes(x.number));
+const profileHits=h.map(x=>({horse:x,signals:[(rareSex.some(s=>s[0]===x.sex)?'sexe peu représenté':''),(rareCoat.some(c=>c[0]===x.coat)?'robe peu représentée':''),(x.age&&x.age===maxAge?'parmi les plus âgés':''),(favNums.includes(x.number)?'dans les six petites cotes':'')].filter(Boolean)})).filter(x=>x.signals.length>=2);
+const favInTop=calendarHistory.reduce((s,r)=>s+(r.finish||[]).slice(0,3).filter(num=>(r.horses||[]).slice().sort((a,b)=>(oddsValue(a.odds)??Infinity)-(oddsValue(b.odds)??Infinity)).slice(0,6).some(x=>x.number===num)).length,0);
+const favArr=calendarHistory.reduce((s,r)=>s+(r.finish||[]).slice(0,3).length,0);
+const pct=favArr?Math.round(favInTop/favArr*100):null;
+const reasons=[];if(fav.length)reasons.push('Six petites cotes classées : '+fav.map(x=>x.number+' ('+x.odds+')').join(', ')+'.');else reasons.push('Cotes manquantes ou non interprétables : le classement des favoris est incomplet.');
+if(early)reasons.push('Période du 1er au 7 : vigilance renforcée sur les six petites cotes. C’est une hypothèse à contrôler, pas une causalité démontrée.');else reasons.push('Période du 8 à la fin du mois : comparaison avec la première semaine.');
+if(rareSex.length)reasons.push('Sexes peu représentés : '+rareSex.map(x=>x[0]+' ('+x[1]+')').join(', ')+'.');
+if(rareCoat.length)reasons.push('Robes peu représentées : '+rareCoat.map(x=>x[0]+' ('+x[1]+')').join(', ')+'.');
+if(oldest.length)reasons.push('Plus âgé(s) du lot : '+oldest.map(x=>x.number+' '+x.name+' ('+x.age+' ans)').join(', ')+'.');
+if(profileHits.length)reasons.push('Profils cumulant au moins deux signaux : '+profileHits.map(x=>x.horse.number+' '+x.horse.name+' ['+x.signals.join(', ')+']').join('; ')+'.');
+if(histTotal)reasons.push('Historique disponible : '+histTotal+' course(s). Favoris classés dans les trois premiers pendant cette période : '+(pct===null?'donnée insuffisante':pct+' % des places observées')+'.');
+else reasons.push('Pas encore d’archives : les fréquences historiques commenceront à se calculer après les premières arrivées enregistrées.');
+const inRef=[1,7,8,3,9,5,13,2,4,11,12,14,15,10,6].filter(num=>h.some(x=>x.number===num));
+const scores={sp:0,sg:0,cp:0,deux:0,cg:0};scores.sp+=fav.length>=3?3:0;scores.sp+=profileHits.length?1:0;scores.sg+=fav.length>=1?1:0;scores.sg+=fav.length>=1&&fav[0].odd!==null?1:0;scores.cp+=fav.length>=2?2:0;scores.cp+=profileHits.length>=2?1:0;scores.deux+=fav.length>=4?3:0;scores.deux+=profileHits.length>=1?1:0;scores.cg+=fav.length>=2?1:0;scores.cg+=fav.length>=2&&fav[0].odd<=2?1:0;
+const options=[['Simple Placé',scores.sp,'Un profil placé parmi les favoris et les signaux concordants.'],['Simple Gagnant',scores.sg,'Un favori ressort, mais il faut confirmer sa forme et ses performances.'],['Couple Placé',scores.cp,'Au moins deux favoris et/ou plusieurs profils à signaux croisés.'],['Formule 2 sur 4',scores.deux,'Plusieurs chevaux intéressants sans leader évident.'],['Couple Gagnant',scores.cg,'Deux chevaux doivent se détacher nettement pour envisager cette lecture.']];
+options.sort((a,b)=>b[1]-a[1]);const top=options[0];const second=options[1];const confidence=histTotal<10?'Historique encore trop réduit pour valider statistiquement cette orientation.':'Orientation exploratoire : à confronter aux résultats archivés.';
+const redText=red.map(x=>x.num+' : '+x.count+' apparition(s) dans les quatre premières places archivées').join(' · ');
+$('wheelOutput').innerHTML='<div class="stats"><div class="stat"><b>'+n+'/15</b><span class="muted small">Partants admissibles</span></div><div class="stat"><b>'+fav.length+'/6</b><span class="muted small">Cotes exploitables parmi les six favoris</span></div><div class="stat"><b>'+histTotal+'</b><span class="muted small">Courses historiques</span></div></div><div class="formula primary"><div class="muted small">ORIENTATION PRINCIPALE PROPOSÉE</div><strong style="font-size:1.45rem">'+top[0]+'</strong><div>'+top[2]+'</div></div><div class="formula"><div class="muted small">ORIENTATION SECONDAIRE</div><strong>'+second[0]+'</strong><div>'+second[2]+'</div></div><h3>Comparaison des cinq formules</h3>'+options.map(x=>'<div class="small">'+esc(x[0])+' — indice exploratoire : '+x[1]+'<div class="bar"><span style="width:'+Math.min(100,x[1]/4*100)+'%"></span></div></div>').join('')+'<h3 style="margin-top:16px">Signaux et recherches croisées</h3><div class="notice">'+reasons.map(esc).join('<br>')+'</div><div class="notice">Signaux rouges 10-5-2 : '+esc(redText)+'. Présents dans la course : '+(redCurrent.length?redCurrent.map(x=>x.number).join(', '):'aucun').+'.</div><div class="notice">Favoris & calendrier : '+(early?'première semaine du mois':'après le 7 du mois')+'. Courses archivées dans la même période : '+calendarHistory.length+' ; dans l’autre période : '+otherHistory.length+'. '+(pct===null?'Pas assez de données pour comparer les favoris aux arrivées.':'Part des places du top 3 occupées par les six favoris dans cette période : '+pct+' % (mesure descriptive).')+'</div><p class="muted small">'+esc(confidence)+' Les indices sont des règles de lecture provisoires, pas des probabilités de gain. Ils seront améliorés lorsque l’historique sera plus fourni.</p>';
+}
+$('analyzeWheel').addEventListener('click',wheel);
+render();
+</script>
+</body></html>
