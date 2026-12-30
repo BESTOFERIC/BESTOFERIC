@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÉCHO DES ÂGES — La Douzième Porte</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#e9dfc5;
+ font-family:Georgia,serif;
+ background:radial-gradient(ellipse at center,#243044 0%,#101521 55%,#05070c 100%);
+ overflow-x:hidden;text-align:center
+}
+header{padding:35px 15px 10px}
+h1{color:#d8b66b;letter-spacing:6px;font-size:clamp(25px,5vw,43px);margin:0}
+.subtitle{color:#9eabc0;letter-spacing:3px;font-size:12px;margin-top:12px}
+.scene{position:relative;max-width:850px;height:490px;margin:20px auto;overflow:hidden}
+.arch{
+ position:absolute;left:50%;top:35px;transform:translateX(-50%);
+ width:min(65%,390px);height:380px;
+ border:5px solid #9b7840;border-bottom:0;border-radius:200px 200px 0 0;
+ box-shadow:0 0 25px #c59a4a55,inset 0 0 35px #d4a84b22
+}
+.door{
+ position:absolute;inset:15px 15px 0;border-radius:180px 180px 0 0;
+ background:linear-gradient(180deg,#111c2c,#070b13);
+ border:2px solid #c09a51;overflow:hidden;
+ transition:1.5s
+}
+.door:before{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 45px,#b18a4430 46px 48px);
+}
+.door.open{transform:perspective(700px) rotateY(-65deg);transform-origin:left}
+.books{position:absolute;bottom:15px;width:100%;display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.book{width:37px;height:75px;border:1px solid #c39b54;background:linear-gradient(90deg,#201a15,#66502d,#17131a);box-shadow:0 0 12px #d5a74b22}
+.book:nth-child(3n){height:90px}
+.hourglass{position:absolute;top:125px;left:50%;transform:translateX(-50%);font-size:78px;color:#e2c47c;text-shadow:0 0 25px #e6bd65}
+.shadow{
+ position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+ width:230px;height:90px;border-radius:50%;
+ background:radial-gradient(ellipse,#000 0%,#05070c 55%,transparent 75%);
+ cursor:pointer;filter:drop-shadow(0 0 15px #8e713f);
+ animation:pulse 3s infinite
+}
+@keyframes pulse{50%{opacity:.55;transform:translateX(-50%) scale(1.12)}}
+button{
+ background:#b28b4d;color:#10131a;border:0;padding:14px 25px;
+ margin:10px;border-radius:3px;font-weight:bold;cursor:pointer;
+ letter-spacing:1px
+}
+button:hover{background:#e2c47c}
+#lab{display:none;max-width:750px;margin:25px auto;padding:30px 20px;border:1px solid #9b7840;background:#111a29}
+#lab h2{color:#e0bd72;letter-spacing:3px}
+#lab p{line-height:1.8;color:#c4cbd5}
+footer{padding:25px;color:#79869a;font-size:12px;letter-spacing:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>ÉCHO DES ÂGES</h1>
+<div class="subtitle">BIBLIOTHÈQUE DES MÉMOIRES OUBLIÉES</div>
+</header>
+
+<main id="library">
+<div class="scene">
+ <div class="arch">
+  <div class="door" id="door">
+   <div class="hourglass">⌛</div>
+   <div class="books">
+    <div class="book"></div><div class="book"></div><div class="book"></div>
+    <div class="book"></div><div class="book"></div><div class="book"></div>
+    <div class="book"></div><div class="book"></div><div class="book"></div>
+    <div class="book"></div><div class="book"></div>
+   </div>
+  </div>
+ </div>
+ <div class="shadow" onclick="openDoor()" title="Suivre l'ombre"></div>
+</div>
+<p>Onze livres gardent la mémoire. Une douzième porte attend.</p>
+<button onclick="openDoor()">SUIVRE L'OMBRE</button>
+</main>
+
+<section id="lab">
+<h2>LA DOUZIÈME PORTE</h2>
+<p>Tu viens de franchir le seuil.</p>
+<p>Bienvenue dans le laboratoire du Gardien du Temps.</p>
+<p>Les onze livres ne racontent pas seulement le passé.<br>
+Ils éclairent les chemins qui restent à découvrir.</p>
+<button onclick="returnLibrary()">RETOURNER À LA BIBLIOTHÈQUE</button>
+</section>
+
+<footer>LE GARDIEN DU TEMPS · OBSERVER LE MONDE AUTREMENT</footer>
+
+<script>
+function openDoor(){
+ document.getElementById("door").classList.add("open");
+ setTimeout(()=>{
+  document.getElementById("library").style.display="none";
+  document.getElementById("lab").style.display="block";
+ },1100);
+}
+function returnLibrary(){
+ document.getElementById("lab").style.display="none";
+ document.getElementById("library").style.display="block";
+ document.getElementById("door").classList.remove("open");
+}
+</script>
+</body>
+</html>
