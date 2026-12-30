@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071426">
+  <title>LIBRE RADIO TURF — Tableau de bord</title>
+  <style>
+    :root{--bg:#071426;--panel:#10233b;--panel2:#0b1b30;--gold:#e4bd68;--blue:#36b9ef;--muted:#a9b8ca;--line:#29415d}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 80% 0%,#15385a 0,transparent 38%),var(--bg);color:#f5f7fb;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    header{padding:28px max(20px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);background:#071426d9}
+    .eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.18em}
+    h1{margin:5px 0;color:var(--gold);font-size:clamp(1.8rem,5vw,3rem);letter-spacing:.04em}
+    header p{margin:0;color:var(--muted)}
+    nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    nav a{color:#eaf3ff;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.9rem}
+    nav a:hover{border-color:var(--blue);color:var(--blue)}
+    main{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+    .hero{padding:26px;border:1px solid #426080;border-radius:20px;background:linear-gradient(115deg,#102b49,#0b1a2c 70%);box-shadow:0 18px 50px #0003}
+    .hero h2{margin:0 0 8px;font-size:1.55rem}
+    .hero strong{color:var(--gold)}
+    .hero p{margin:0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;margin-top:20px}
+    section.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+    h2{font-size:1.2rem;margin:0 0 14px}
+    label{display:block;color:var(--muted);font-size:.88rem;margin:10px 0 5px}
+    input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:white;font:inherit}
+    input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
+    button{margin-top:14px;padding:11px 16px;border:0;border-radius:9px;background:var(--gold);color:#172235;font-weight:800;font:inherit;cursor:pointer}
+    button:hover{filter:brightness(1.08)}
+    .secondary{background:#183b5c;color:#eaf5ff;border:1px solid #356184}
+    .muted{color:var(--muted)}
+    .course-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .tag{padding:5px 9px;border-radius:999px;background:#183b5c;color:#d9efff;font-size:.82rem}
+    .horse-list{display:grid;gap:8px;margin-top:12px}
+    .horse{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+    .horse small{color:var(--muted)}
+    .combos{display:grid;gap:10px}
+    .combo{padding:12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+    .combo b{display:block;color:var(--gold);letter-spacing:.06em}
+    footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:var(--muted);font-size:.85rem}
+    @media(max-width:520px){header{padding:22px 18px}main{padding:20px 14px 40px}.hero{padding:20px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">ANALYSE • OBSERVATION • DÉCRYPTAGE</div>
+    <h1>LIBRE RADIO TURF</h1>
+    <p>Je ne parie pas. Je lis.</p>
+    <nav aria-label="Navigation principale">
+      <a href="#accueil">Accueil</a><a href="#course">Ma course</a><a href="#partants">Partants</a><a href="#combinaisons">Combinaisons</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" id="accueil">
+      <h2>Bienvenue dans votre <strong>espace de lecture hippique</strong>.</h2>
+      <p>Une première version pour saisir une course, ajouter ses partants et retrouver vos combinaisons de référence. Les informations sont saisies manuellement : aucune cote ni aucun résultat n'est inventé.</p>
+    </section>
+    <div class="grid">
+      <section class="card" id="course">
+        <h2>01 — Informations de la course</h2>
+        <form id="courseForm">
+          <label for="raceName">Nom de la course</label><input id="raceName" placeholder="Ex. Prix de Giverny" required>
+          <label for="track">Hippodrome</label><input id="track" placeholder="Ex. Deauville">
+          <label for="raceDate">Date</label><input id="raceDate" type="date">
+          <label for="raceTime">Heure de départ</label><input id="raceTime" type="time">
+          <button type="submit">Enregistrer la course</button>
+        </form>
+        <div id="courseSummary" class="course-summary"><span class="muted">Aucune course renseignée pour le moment.</span></div>
+      </section>
+      <section class="card" id="partants">
+        <h2>02 — Ajouter un partant</h2>
+        <form id="horseForm">
+          <label for="horseNumber">Numéro du cheval</label><input id="horseNumber" type="number" min="1" max="99" placeholder="Ex. 7" required>
+          <label for="horseName">Nom du cheval</label><input id="horseName" placeholder="Nom du cheval" required>
+          <label for="horseSex">Sexe</label><select id="horseSex"><option value="">Non renseigné</option><option>Femelle</option><option>Mâle</option><option>Hongre</option></select>
+          <label for="horseAge">Âge</label><input id="horseAge" type="number" min="2" max="30" placeholder="Ex. 5">
+          <label for="horseOdds">Cote observée</label><input id="horseOdds" placeholder="Ex. 8/1">
+          <button type="submit">Ajouter le partant</button>
+        </form>
+        <div id="horseList" class="horse-list"><p class="muted">Aucun partant ajouté.</p></div>
+      </section>
+    </div>
+    <section class="card" id="combinaisons" style="margin-top:18px">
+      <h2>03 — Combinaisons de référence</h2>
+      <p class="muted">Vos repères habituels, affichés comme pistes d'observation et non comme garantie de résultat.</p>
+      <div class="grid combos">
+        <div class="combo"><b>Couple placé / gagnant / Formule 2/4</b>1 – 7 – 8 – 3<br>9 – 5 – 3 – 1</div>
+        <div class="combo"><b>Priorité Formule 2/4 ou Couple placé</b>13 – 2 – 7 – 4</div>
+        <div class="combo"><b>Simple gagnant ou Formule 2/4</b>11 – 12 – 14 – 15</div>
+        <div class="combo"><b>Autres repères</b>10 – 5 – 2 · 6 – 9<br>Simple placé : 4 et 2</div>
+      </div>
+    </section>
+    <p class="muted" style="margin-top:18px;font-size:.88rem">Version 1 — Les données saisies restent dans cette page uniquement. La sauvegarde durable et l'historique seront ajoutés dans une prochaine étape.</p>
+  </main>
+  <footer>LIBRE RADIO TURF · Observer, comparer, décrypter.</footer>
+  <script>
+    const courseForm=document.getElementById('courseForm');
+    const horseForm=document.getElementById('horseForm');
+    const courseSummary=document.getElementById('courseSummary');
+    const horseList=document.getElementById('horseList');
+    const horses=[];
+    courseForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      const name=document.getElementById('raceName').value.trim();
+      const track=document.getElementById('track').value.trim();
+      const date=document.getElementById('raceDate').value;
+      const time=document.getElementById('raceTime').value;
+      courseSummary.replaceChildren();
+      [name,track,date,time].filter(Boolean).forEach(value=>{
+        const tag=document.createElement('span');tag.className='tag';tag.textContent=value;courseSummary.append(tag);
+      });
+      if(!courseSummary.children.length) courseSummary.textContent='Aucune information renseignée.';
+    });
+    horseForm.addEventListener('submit',event=>{
+      event.preventDefault();
+      const number=document.getElementById('horseNumber').value;
+      const name=document.getElementById('horseName').value.trim();
+      const sex=document.getElementById('horseSex').value;
+      const age=document.getElementById('horseAge').value;
+      const odds=document.getElementById('horseOdds').value.trim();
+      horses.push({number,name,sex,age,odds});
+      horseList.replaceChildren();
+      horses.sort((a,b)=>Number(a.number)-Number(b.number)).forEach(horse=>{
+        const item=document.createElement('div');item.className='horse';
+        const left=document.createElement('strong');left.textContent=horse.number+' — '+horse.name;
+        const right=document.createElement('small');right.textContent=[horse.sex,horse.age?horse.age+' ans':'',horse.odds?'Cote '+horse.odds:''].filter(Boolean).join(' · ');
+        item.append(left,right);horseList.append(item);
+      });
+      horseForm.reset();
+      document.getElementById('horseNumber').focus();
+    });
+  </script>
+</body>
+</html>
