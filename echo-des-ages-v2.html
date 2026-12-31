@@ -796,115 +796,82 @@ function nextDoor(){
 }
 function openFinalDoor(){document.getElementById("guardianIntro").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("finalPanel").style.display="block";revealSynthesis();window.scrollTo({top:document.getElementById("finalPanel").offsetTop-20,behavior:"smooth"});}
 function revealSynthesis(){
- const selected=doors.map((d,i)=>(observations[i]||[]).map(k=>({door:i,item:d.items[k]}))).flat();
- const present=doors.map((d,i)=>({index:i,title:d.title,count:(observations[i]||[]).length,items:(observations[i]||[]).map(k=>d.items[k])})).filter(x=>x.count);
+ const selected=doors.map((d,i)=>(observations[i]||[]).map(k=>({door:i,item:d.items[k],doorTitle:d.title}))).flat();
  const answer=document.getElementById("finalText");
  if(!selected.length){
-  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\n\n« Voyageur, aucune observation n'a été déposée dans le cristal. Le Gardien préfère attendre tes réponses plutôt que d'inventer une lecture. »";
+  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\n\n« Voyageur, le cristal attend encore les signes des onze portes. Dépose quelques observations et les sept miroirs pourront prendre la parole. »";
   return;
  }
  let seed=0;
  const signature=selected.map(x=>x.door+":"+x.item).join("|");
  for(let i=0;i<signature.length;i++)seed=(seed*31+signature.charCodeAt(i))>>>0;
  const choose=arr=>{seed=(seed*1664525+1013904223)>>>0;return arr[seed%arr.length];};
- const total=selected.length,breadth=present.length;
- const ranked=present.slice().sort((a,b)=>b.count-a.count);
- const first=ranked[0],second=ranked[1]||ranked[0];
-
- // Les sept figures décrivent des tendances collectives possibles dans le monde observé.
- // Elles ne caractérisent jamais le visiteur ni les personnes croisées.
- const sins=[
-  {id:"orgueil",name:"L'ORGUEIL",image:"la mise en avant, l'apparence et la recherche de reconnaissance",shadow:"Lorsque l'image prend beaucoup de place, le monde peut sembler davantage préoccupé par ce qui se voit que par ce qui se vit.",balance:"L'équilibre consiste à laisser une place à la simplicité, à la discrétion et à ce qui n'a pas besoin d'être montré.",terms:["Publicités et affiches","Images inquiétantes ou urgentes","Écrans allumés autour de soi","Panneaux et signalisations","Une personne absorbée par son écran"]},
-  {id:"avarice",name:"L'AVARICE",image:"la rétention, l'accumulation et la volonté de tout garder sous contrôle",shadow:"Cette figure apparaît lorsque les gestes de vérification, de rangement ou de maîtrise se répètent et semblent réduire la disponibilité au présent.",balance:"L'équilibre invite à distinguer ce qui mérite d'être préservé de ce qui peut être relâché ou partagé.",terms:["Vérifier plusieurs fois la même chose","Ranger ou nettoyer","Recherche d'une place de stationnement","Utiliser toujours le même objet"]},
-  {id:"luxure",name:"LA LUXURE",image:"l'appel des sensations, des plaisirs et des stimulations immédiates",shadow:"Le quotidien peut alors être traversé par une succession de sollicitations sensorielles qui captent l'attention et appellent une satisfaction rapide.",balance:"L'équilibre consiste à savourer les plaisirs sans se laisser entraîner par toutes les sollicitations.",terms:["Cuisine et repas","Parfums et produits ménagers","Fleurs, arbres et nature","Vidéos courtes et défilement","Rires et plaisanteries"]},
-  {id:"envie",name:"L'ENVIE",image:"la comparaison, les modèles affichés et le désir de ce qui semble appartenir aux autres",shadow:"Cette figure devient lisible lorsque les images, les vitrines sociales et les signes extérieurs occupent le paysage. Elle parle d'un climat de comparaison possible, jamais des intentions d'une personne.",balance:"L'équilibre consiste à regarder les images avec recul et à ne pas confondre une vitrine avec la réalité entière.",terms:["Publicités et affiches","Actualités en continu","Images de nature ou paysages","Une personne absorbée par son écran","Écrans allumés autour de soi"]},
-  {id:"gourmandise",name:"LA GOURMANDISE",image:"la consommation répétée et l'accumulation de stimulations",shadow:"Lorsque les écrans, les informations, les habitudes et les sollicitations se succèdent, le monde peut donner l'impression de vouloir toujours davantage : davantage de contenu, de bruit ou d'occupation.",balance:"L'équilibre se trouve parfois dans une pause choisie, une limite douce et le retour à l'essentiel.",terms:["Notifications et sonneries","Consulter les réseaux sociaux","Regarder les informations","Actualités en continu","Vidéos courtes et défilement","Faire plusieurs choses à la fois","Manger à heures fixes","Boire un café ou une boisson habituelle"]},
-  {id:"colere",name:"LA COLÈRE",image:"la friction, la pression et les tensions qui traversent les espaces communs",shadow:"Les bruits agressifs, les disputes, la foule pressée ou le stress peuvent composer une atmosphère de friction. Ils signalent une tension dans le décor observé, pas nécessairement une hostilité réelle.",balance:"L'équilibre demande de ménager des espaces de calme, de vérifier les faits et de ne pas répondre à la tension par davantage de tension.",terms:["Klaxons et sirènes","Travaux et machines","Bruits répétitifs la nuit","Voix fortes ou disputes","Conversation animée","Embouteillages","Transports en commun bondés","Personnes qui courent ou se dépêchent","Stress ou tension","Impatience","Air chargé ou poussiéreux"]},
-  {id:"paresse",name:"LA PARESSE",image:"l'inertie, l'attente et les habitudes qui peuvent ralentir le mouvement",shadow:"L'attente, la lassitude et les gestes automatiques peuvent dessiner un monde où l'élan se fait discret. Cela peut aussi être une pause nécessaire : le contexte fait toute la différence.",balance:"L'équilibre n'est pas de courir sans cesse, mais de reconnaître quand le repos restaure et quand une petite impulsion permet de repartir.",terms:["Attendre ou faire la queue","Une personne qui semble attendre","Attente à un arrêt ou une gare","Attente qui semble longue","Ennui ou lassitude","Suivre un trajet régulier","Répéter un geste sans y penser","Regarder le téléphone au réveil","Rues calmes ou désertes"]}
+ const clean=s=>s.replace(/^[IVX]+\s*[·.-]\s*/,"");
+ const normalize=s=>(s||"").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const has=(entry,patterns)=>patterns.some(p=>p.test(normalize(entry.item+" "+entry.doorTitle)));
+ const doorsOf=items=>[...new Set(items.map(x=>clean(x.doorTitle)))];
+ const quoteItems=items=>{
+  const names=[...new Set(items.map(x=>"« "+x.item+" »"))];
+  if(names.length<=2)return names.join(" et ");
+  return names.slice(0,3).join(", ")+(names.length>3?" et d'autres signes":"");
+ };
+ const lenses=[
+  {name:"L'ORGUEIL",symbol:"l'image, la représentation et le besoin d'être vu",patterns:[/ecran/,/publicit/,/affiche/,/panneau/,/image/,/personne absorbee par son ecran/,/groupe qui discute/,/voix fortes/],fallback:[/personne/,/conversation/,/actualite/,/lieu frequente/,/signalisation/],reading:"Le monde semble parfois accorder beaucoup de place à ce qui se montre, se remarque ou attire les regards. L'image peut prendre le pas sur la présence réelle ; c'est une invitation à distinguer l'apparence de la profondeur."},
+  {name:"L'AVARICE",symbol:"la rétention, l'accumulation et le contrôle",patterns:[/verifier/,/ranger/,/nettoyer/,/meme objet/,/place de stationnement/,/trajet regulier/,/heure habituelle/,/repeter un geste/,/meme heure/,/habituelle/],fallback:[/routine/,/regulier/,/repetition/,/attente/,/objet/,/travail/,/porte/],reading:"Une logique de conservation et de maîtrise peut se dessiner : garder ses repères, contrôler, répéter ou préserver. Le symbole interroge la frontière entre la sécurité utile et l'attachement qui finit par retenir le mouvement."},
+  {name:"LA LUXURE",symbol:"les sensations, les séductions et les plaisirs immédiats",patterns:[/cuisine/,/repas/,/parfum/,/odeur/,/fleurs/,/nature/,/animaux/,/rires/,/plaisanteries/,/lumiere/,/chaleur/,/froid/,/pluie/,/vent/],fallback:[/sensoriel/,/son/,/musique/,/couleur/,/paysage/,/boisson/,/cafe/,/plaisir/,/joie/],reading:"Les sens rappellent que le monde attire par ses parfums, ses saveurs, ses sons et ses beautés. Cette figure ne condamne pas le plaisir : elle questionne le moment où l'attrait immédiat occupe tout l'espace."},
+  {name:"L'ENVIE",symbol:"la comparaison, les vitrines sociales et le désir de ce qui semble appartenir aux autres",patterns:[/publicit/,/affiche/,/actualite/,/ecran/,/image/,/personne seule/,/groupe/,/foule/,/personne absorbee/,/panneau/],fallback:[/personne/,/rencontre/,/conversation/,/lieu frequente/,/paysage/,/transport/,/reseaux/],reading:"Les images et les scènes sociales peuvent composer un théâtre de comparaison : chacun voit des fragments de la vie des autres, rarement leur histoire entière. Le miroir rappelle qu'une vitrine n'est jamais le tableau complet."},
+  {name:"LA GOURMANDISE",symbol:"la surconsommation et l'accumulation de stimulations",patterns:[/notification/,/sonnerie/,/reseaux sociaux/,/actualites/,/videos courtes/,/plusieurs choses/,/television/,/radio/,/repas/,/cafe/,/boisson/,/bruits repetitifs/],fallback:[/ecran/,/information/,/son/,/habitude/,/activite/,/agitation/,/occupation/,/conversation/],reading:"Le quotidien peut donner l'impression de réclamer toujours davantage : davantage de nouvelles, de sons, d'images ou d'occupations. Le symbole invite à retrouver la mesure et à choisir ce qui mérite vraiment notre attention."},
+  {name:"LA COLÈRE",symbol:"la friction, la pression et les tensions dans les espaces communs",patterns:[/klaxon/,/sirene/,/travaux/,/machines/,/disputes/,/voix fortes/,/conversation animee/,/embouteillage/,/bondes/,/courent/,/press/,/stress/,/impatience/,/fatigue mentale/,/air charge/,/poussiere/],fallback:[/bruit/,/circulation/,/transport/,/foule/,/agitation/,/urgence/,/tension/,/attente/,/nuit/],reading:"Les frottements du quotidien peuvent transformer les lieux partagés en espaces de pression : bruit, précipitation, désaccord ou fatigue. Cette figure décrit une atmosphère possible, sans attribuer automatiquement une intention hostile à quiconque."},
+  {name:"LA PARESSE",symbol:"l'inertie, l'attente et les habitudes qui ralentissent l'élan",patterns:[/attendre/,/queue/,/silence/,/calme/,/lassitude/,/fatigue/,/trajet regulier/,/repeter un geste/,/rues calmes/,/desertes/,/activite nocturne/,/heure habituelle/],fallback:[/temps/,/rythme/,/routine/,/nuit/,/repos/,/semaine/,/week.end/,/porte/,/marche/],reading:"L'attente, les automatismes et les espaces immobiles peuvent donner au monde un rythme ralenti. Mais le repos n'est pas toujours une inertie : le Gardien distingue la pause qui restaure de l'habitude qui empêche d'avancer."}
  ];
- const scores=sins.map(s=>({...s,items:selected.filter(x=>s.terms.includes(x.item)),score:selected.filter(x=>s.terms.includes(x.item)).length,doors:[...new Set(selected.filter(x=>s.terms.includes(x.item)).map(x=>x.door))]})).sort((a,b)=>b.score-a.score);
- const active=scores.filter(s=>s.score>0);
- const leaders=active.slice(0,2);
- const lead=leaders[0]||scores[0],runner=leaders[1];
- const doorNames=idx=>doors[idx].title.replace(/^[IVX]+\s*[·.-]\s*/,"");
- const overlap=selected.filter(x=>x.door===0||x.door===5||x.door===7||x.door===8);
- const tension=selected.some(x=>["Stress ou tension","Impatience","Voix fortes ou disputes","Klaxons et sirènes","Embouteillages"].includes(x.item));
- const pause=selected.some(x=>["Apaisement","Sensation de calme","Espaces calmes","Moments de silence","Rues calmes ou désertes"].includes(x.item));
- const stimulation=selected.some(x=>["Notifications et sonneries","Consulter les réseaux sociaux","Actualités en continu","Vidéos courtes et défilement","Écrans allumés autour de soi"].includes(x.item));
- const movement=selected.some(x=>["Personnes qui courent ou se dépêchent","Embouteillages","Transports en commun bondés","Attente à un arrêt ou une gare","Marcher vite ou lentement"].includes(x.item));
- const topDoor=first.title.replace(/^[IVX]+\s*[·.-]\s*/,"");
- const secondDoor=second.title.replace(/^[IVX]+\s*[·.-]\s*/,"");
- const sinPhrase=s=>s.name+" — "+s.image;
- const opening=choose([
-  "Le cristal a recueilli "+total+" observations dans "+breadth+" royaumes. Je ne cherche pas à lire le visiteur, mais à comprendre les courants qui traversent le monde qu'il a observé.",
-  "Les onze portes ont livré "+total+" fragments. Ils composent une scène du quotidien ; les sept anciennes figures vont nous aider à en lire les tensions et les équilibres.",
-  "Voici le paysage de tes observations : "+total+" signes répartis dans "+breadth+" domaines. Les péchés anciens deviennent ici des symboles du monde, jamais des jugements sur les êtres."
+ const analyses=lenses.map((lens,index)=>{
+  const direct=selected.filter(x=>has(x,lens.patterns));
+  let evidence=direct;
+  let indirect=false;
+  if(!evidence.length){
+   evidence=selected.filter(x=>has(x,lens.fallback));
+   indirect=true;
+  }
+  if(!evidence.length){
+   evidence=[selected[index%selected.length]];
+   indirect=true;
+  }
+  const spread=doorsOf(evidence);
+  const cross=spread.length>1
+   ?" Ces indices se répondent entre "+spread.slice(0,3).map(x=>"« "+x+" »").join(" et ")+", ce qui donne au symbole une portée plus large qu'un fait isolé."
+   : " Le signe prend une autre dimension lorsqu'on le rapproche du reste du parcours, même si les indices viennent surtout d'un même royaume.";
+  const basis=indirect
+   ?"Par un rapprochement indirect avec "+quoteItems(evidence)+", le Gardien fait émerger "
+   :"Les observations "+quoteItems(evidence)+" font ressortir ";
+  return {name:lens.name,symbol:lens.symbol,score:direct.length,doors:spread,text:basis+lens.symbol+". "+lens.reading+cross};
+ });
+ const ranked=analyses.slice().sort((a,b)=>b.score-a.score);
+ const strongest=ranked[0],second=ranked[1];
+ const tension=selected.some(x=>/klaxon|sirene|disput|embouteillage|stress|impatience|travaux|bruit repetitif/i.test(normalize(x.item)));
+ const calm=selected.some(x=>/silence|apaisement|calme|espaces verts|nature|sourires|aide quelqu'un|ecoute attentive/i.test(normalize(x.item)));
+ const stimulation=selected.some(x=>/notification|reseaux sociaux|actualites|videos courtes|ecrans allumes/i.test(normalize(x.item)));
+ const waiting=selected.some(x=>/attendre|attente|queue|lassitude|fatigue/i.test(normalize(x.item)));
+ const contradiction=tension&&calm
+  ?"Une contradiction traverse ce tableau : des signes de pression cohabitent avec des signes d'apaisement. Le monde observé n'est donc ni entièrement hostile ni entièrement paisible ; il alterne entre friction et refuge."
+  :stimulation&&waiting
+  ?"Un contraste apparaît entre l'abondance des sollicitations et les signes d'attente ou de lassitude. Le quotidien semble parfois saturé, puis suspendu, comme s'il hésitait entre trop-plein et immobilité."
+  :tension&&!calm
+  ?"Les indices de tension sont plus visibles que les signes de repos. Cette dominante peut assombrir la perception du décor, sans résumer toute la réalité."
+  :calm&&!tension
+  ?"Les signes de calme et de disponibilité tempèrent le tableau. Même lorsque le monde bouge, des espaces de respiration semblent rester accessibles."
+  :"Les observations dessinent un paysage mêlé. Certaines correspondances se répondent, mais aucune opposition nette ne s'impose ; la nuance reste essentielle.";
+ const bridge="Le miroir le plus marqué est "+strongest.name.toLowerCase()+", tandis que "+second.name.toLowerCase()+" apporte une nuance. Leur rapprochement met en dialogue "+strongest.symbol+" et "+second.symbol+". Ce n'est pas un classement moral : c'est une façon de comprendre les forces qui se croisent dans le décor observé.";
+ const conclusion=choose([
+  "En réunissant les sept miroirs, le Gardien voit un monde où "+strongest.symbol+" rencontre "+second.symbol+". "+contradiction+" La voie d'équilibre consiste à préserver ce qui apaise, à questionner ce qui déborde et à ne jamais confondre une apparence avec toute la vérité.",
+  "Ainsi se dessine une lecture singulière : "+strongest.symbol+" se mêle à "+second.symbol+". "+contradiction+" Garde cette pensée : comprendre les ombres n'oblige pas à leur obéir ; la sagesse commence lorsqu'on leur rend leur juste proportion.",
+  "Le cristal ne livre pas un verdict, mais une composition : "+strongest.symbol+" dialogue avec "+second.symbol+". "+contradiction+" Que cette lecture serve à regarder autrement, avec lucidité, mesure et un peu plus de douceur."
  ]);
- const sign1=choose([
-  "Le domaine le plus fourni est « "+topDoor+" » ("+first.count+" signe(s)). Il donne la première couleur au tableau, sans suffire à en expliquer tout le paysage.",
-  "« "+topDoor+" » rassemble le plus d'observations. Le Gardien y voit un foyer d'attention dans le décor quotidien, non une vérité générale.",
-  "Un premier courant se dessine autour de « "+topDoor+" ». C'est le point de départ de la lecture, pas son verdict."
- ]);
- const sign2=runner?choose([
-  "Un second courant apparaît dans « "+secondDoor+" ». Le rapprochement de ces deux portes permet de dépasser la simple liste des réponses.",
-  "« "+secondDoor+" » vient nuancer le premier domaine. Deux dimensions du quotidien se répondent donc dans ce relevé.",
-  "Le dialogue entre « "+topDoor+" » et « "+secondDoor+" » est plus instructif que chacun de ces domaines pris isolément."
- ]):"Les signes se concentrent dans un seul royaume. Le tableau reste précieux, mais il ne permet pas encore de comparer plusieurs dimensions du quotidien.";
- const sign3=choose([
-  "Parmi les sept miroirs, "+sinPhrase(lead)+". Cette figure ressort parce que plusieurs observations lui font écho ; elle décrit une tendance possible du décor.",
-  "La première figure symbolique est "+sinPhrase(lead)+". Elle ne désigne personne : elle donne un nom ancien à un motif repéré dans les observations.",
-  "Le cristal fait ressortir "+lead.name+". Lisons cette figure comme une métaphore collective, et non comme une étiquette morale."
- ]);
- const sign4=runner?choose([
-  "En arrière-plan se tient "+runner.name+", nourrie par "+runner.score+" indice(s). Sa présence ajoute une nuance au premier symbole.",
-  "Une seconde figure accompagne la première : "+runner.name+". Elle ouvre une autre piste de lecture, sans annuler la précédente."
- ]):"Aucun second symbole ne se détache nettement. Le Gardien préfère garder cette nuance ouverte plutôt que fabriquer un équilibre artificiel.";
- const link=runner?choose([
-  "Le croisement de "+lead.name+" et "+runner.name+" raconte une tension possible entre "+lead.image+" et "+runner.image+". Ce contraste peut éclairer l'ambiance générale.",
-  "Deux forces se côtoient : "+lead.name.toLowerCase()+" et "+runner.name.toLowerCase()+". L'une attire le regard vers "+lead.image+", l'autre vers "+runner.image+". Leur coexistence mérite attention."
- ]):"Le symbole dominant reste seul en tête. Pour comprendre s'il s'agit d'une tendance durable ou d'un instant particulier, il faudrait observer d'autres journées.";
- const bridge=choose([
-  "Les portes « "+topDoor+" » et « "+secondDoor+" » se répondent : les signes ne viennent pas tous du même lieu. Leur rencontre dessine un contexte plus riche qu'une observation isolée.",
-  "Les indices rapprochent plusieurs espaces du quotidien. Le même climat peut se manifester dans les sons, les déplacements, les images ou les échanges, sans qu'une cause unique soit démontrée.",
-  "Ce qui importe n'est pas seulement le nombre de cases cochées, mais la manière dont des domaines différents se font écho."
- ]);
- const contradiction=tension&&pause
-  ?"Une contradiction mérite d'être gardée : des signes de tension cohabitent avec des signes de calme. Le monde observé n'est donc pas uniformément agité ; il présente des zones de friction et des refuges."
-  :stimulation&&pause
-  ?"Une autre opposition apparaît : les sollicitations nombreuses côtoient des signes de silence ou de repos. Le paysage oscille entre stimulation et retrait."
-  :movement&&!tension
-  ?"Le mouvement est présent sans que la tension domine clairement. Il peut s'agir d'un quotidien actif plutôt que d'un monde nécessairement conflictuel."
-  :"Les réponses ne livrent pas de contradiction franche. Cette cohérence apparente reste une photographie partielle, limitée aux moments observés.";
- const imbalance=choose([
-  lead.shadow+" "+lead.balance,
-  "Le déséquilibre possible se situe dans la place prise par "+lead.name.toLowerCase()+". "+lead.shadow+" "+lead.balance,
-  "Le Gardien attire doucement l'attention sur "+lead.name.toLowerCase()+". "+lead.shadow+" "+lead.balance
- ]);
- const caution=choose([
-  "Souviens-toi : une scène observée ne révèle pas à elle seule les intentions de ceux qui y participent. Le symbole éclaire une ambiance, il ne condamne personne.",
-  "Ces correspondances sont des pistes poétiques, pas des preuves. Un bruit peut venir d'une nécessité, une attente d'un simple contretemps, un écran d'un usage utile.",
-  "Le cristal ne connaît ni les causes cachées ni toute l'histoire des lieux. Il rassemble des indices visibles et laisse au réel sa complexité."
- ]);
- const advice=choose([
-  "Mon conseil est simple : repère ce qui nourrit l'équilibre dans ce paysage et donne-lui davantage de place. Une conversation apaisée, une pause ou un espace vivant peuvent changer la couleur d'une journée.",
-  "Ne cherche pas à corriger le monde entier. Commence par un geste accessible : ralentir lorsque tout s'accélère, vérifier une information ou préserver un moment de calme.",
-  "Garde les yeux ouverts sans laisser les ombres prendre toute la scène. Les signes de solidarité, de joie, de nature et d'entraide méritent autant d'attention que les tensions."
- ]);
- const ending=choose([
-  "Les sept ombres ne sont pas une condamnation : elles rappellent seulement ce qui demande mesure. Là où le monde s'agite, la sagesse peut encore choisir son rythme.",
-  "Le Gardien ne juge ni les passants ni le voyageur. Il observe les courants, distingue les contrastes et laisse une porte ouverte à la nuance.",
-  "Le monde offre ses excès et ses contrepoids. Celui qui sait les regarder sans mépris découvre déjà une première forme de sagesse.",
-  "Ce que tu as observé aujourd'hui n'est qu'un fragment du grand tableau. Que ton regard reste lucide, curieux et libre."
- ]);
- const lines=[opening,sign1,sign2,sign3,sign4,link,bridge,contradiction,imbalance,caution,advice,ending];
- const sections=["I · LES SIGNES DU MONDE","II · LES SEPT MIROIRS","III · LA VOIE DE L'ÉQUILIBRE"];
- let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\n12 MESURES · LES SEPT MIROIRS DU MONDE OBSERVÉ\n\n";
- for(let s=0;s<3;s++){
-  out+=sections[s]+"\n";
-  for(let i=0;i<4;i++){const n=s*4+i+1;out+=String(n).padStart(2,"0")+" · "+lines[n-1]+"\n";}
-  out+="\n";
- }
- out+="Cette lecture est une interprétation symbolique des observations déposées dans les onze portes. Elle ne juge ni le visiteur ni les personnes croisées ; elle ne constitue ni une prédiction ni un diagnostic.";
+ let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\nSEPT MESURES · LES SEPT MIROIRS DU MONDE OBSERVÉ\n\n";
+ analyses.forEach((item,index)=>{
+  const body=index===6?item.text+" "+conclusion:item.text;
+  out+=String(index+1).padStart(2,"0")+" · "+item.name+"\n"+body+"\n\n";
+ });
+ out+="Cette lecture est une interprétation symbolique construite à partir des cases cochées dans les onze portes. Elle décrit le monde observé ; elle ne juge ni le visiteur ni les personnes croisées.";
  answer.textContent=out;
 }
 function restartJourney(){for(const k of Object.keys(observations))delete observations[k];currentDoor=0;document.getElementById("finalPanel").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("guardianIntro").style.display="block";document.getElementById("doorPanel").style.display="none";document.querySelector("#guardianIntro h3").textContent="RENCONTRE AVEC LE GARDIEN DU TEMPS";document.getElementById("guardianSpeech").textContent="Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. À la fin, la douzième porte révélera une lecture de tes observations.";const btn=document.querySelector("#guardianIntro button");btn.textContent="COMMENCER LE PARCOURS";btn.onclick=beginJourney;}
