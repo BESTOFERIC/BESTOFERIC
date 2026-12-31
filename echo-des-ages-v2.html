@@ -944,24 +944,57 @@ function revealSynthesis(){
   return pick(pool)[0];
  };
  const itemLines=shuffle(selected.map(x=>interpretItem(x.item)));
- const domainLines=shuffle([...itemLines,...present.flatMap(x=>pick(realmWisdom[x.index],2))]);
+ const crossLines=[];
+ const addCross=(condition,lines)=>{if(condition)crossLines.push(...pick(lines,2));};
+ // Le Gardien cherche des relations entre les observations, sans prétendre qu'elles prouvent une cause.
+ addCross(has(/train|bus|transport|circulation|embouteillage|gare|arrêt/i)&&has(/attendre|impatience|stress|fatigue|bruit|nuit/i),[
+  "Le mouvement des transports et les signes d'attente se répondent : le quotidien semble ici partagé entre déplacement et patience. Ce rapprochement décrit une ambiance, pas une explication certaine.",
+  "Quand les transports croisent l'attente ou la fatigue, le rythme extérieur peut prendre beaucoup de place. Le Gardien rappelle qu'il reste possible de préserver son propre tempo."
+ ]);
+ addCross(has(/téléphone|réseaux sociaux|vidéos courtes|écrans|actualités|informations/i)&&has(/fatigue|ennui|stress|curiosité|matin|soir|nuit/i),[
+  "Les écrans rencontrent ici les rythmes et les sensations. La question n'est pas de condamner leur présence, mais de voir s'ils nourrissent la curiosité ou dispersent l'attention.",
+  "Lorsque les images et les informations accompagnent la fatigue ou les heures de repos, une pause choisie peut rendre à l'esprit un peu d'espace."
+ ]);
+ addCross(has(/café|boisson|repas|téléphone au réveil|trajet régulier|se coucher/i)&&has(/matin|midi|fin de journée|nocturne|heure|semaine|week-end/i),[
+  "Les habitudes rencontrent les repères du temps : certains rituels semblent donner une ossature à la journée. Ils peuvent être des appuis, tant qu'ils laissent place au choix.",
+  "Le croisement des routines et des horaires dessine une cadence familière. Le Gardien invite à distinguer ce qui facilite la journée de ce qui mérite parfois d'être assoupli."
+ ]);
+ addCross(has(/personne|groupe|conversation|sourires|salutations/i)&&has(/voix|discussions|rire|silence|écoute|dispute/i),[
+  "Les scènes humaines et les paroles forment un même paysage relationnel. Pourtant, une attitude ou quelques mots ne racontent jamais toute l'histoire d'une personne.",
+  "Les rencontres prennent une autre couleur lorsqu'on les rapproche des échanges entendus. La sagesse consiste à rester ouvert, sans remplir les silences avec des suppositions."
+ ]);
+ addCross(has(/espaces verts|animaux|fleurs|arbres|nature|calme|apaisement/i)&&has(/stress|fatigue|bruit|circulation|travaux|foule/i),[
+  "Le vivant et l'agitation apparaissent côte à côte. Ce contraste rappelle qu'un environnement peut offrir plusieurs ambiances à la fois ; repérer les lieux qui reposent devient précieux.",
+  "Entre les signes de nature et ceux de l'agitation, le tableau révèle un besoin possible d'équilibre. Un espace plus calme, même bref, peut aider à retrouver son souffle."
+ ]);
+ addCross(has(/attendre|faire la queue|gare|arrêt|stationnement/i)&&has(/heure|attente|impatience|ennui|fatigue/i),[
+  "L'attente se retrouve à la croisée des gestes et du temps. Plutôt que de lutter contre chaque minute, le Gardien propose de choisir ce qui peut rendre ces pauses moins pesantes.",
+  "Plusieurs indices parlent de durée et de patience. Ils invitent à regarder comment le temps est vécu, sans confondre une attente ponctuelle avec toute une période de vie."
+ ]);
+ addCross(has(/pluie|vent|orage|chaleur|froid|lumière|air|poussière/i)&&has(/trajet|transport|rue|espaces|lieu|stationnement/i),[
+  "Le décor naturel et les déplacements se rencontrent : les conditions d'un lieu modifient concrètement la manière de le traverser. Ici, les détails pratiques méritent autant d'attention que les impressions.",
+  "La météo et les lieux fréquentés composent ensemble le cadre de la journée. Le Gardien ramène cette lecture à l'essentiel : observer ce qui facilite ou complique réellement le quotidien."
+ ]);
+ const uniqueCross=[...new Set(crossLines)];
+ const domainLines=shuffle([...uniqueCross,...itemLines,...present.flatMap(x=>pick(realmWisdom[x.index],2))]);
+ const insightLines=uniqueCross.length?uniqueCross:itemLines;
  const measures=[];
  const add=(line)=>{if(line&&!measures.includes(line)&&measures.length<24)measures.push(line);};
  add(pick(openingPool)[0]);
  add("Je ne cherche ni présage ni vérité cachée : seulement des liens possibles entre les observations.");
- add(pick(domainLines)[0]);
+ add(pick(insightLines)[0]||pick(domainLines)[0]);
  add(pick(breadthLines)[0]);
- add(pick(domainLines)[0]);
+ add(pick(itemLines.length?itemLines:domainLines)[0]);
  add(pick(bridges)[0]);
- add(pick(domainLines)[0]);
+ add(pick(insightLines)[0]||pick(domainLines)[0]);
  add("Voici l'écho qui domine cette lecture : "+primary.name+".");
- add("Dans ce royaume, le discernement consiste à accueillir les faits sans leur demander plus qu'ils ne peuvent dire.");
+ add(pick(realmWisdom[present[0].index])[0]);
  add(pick(domainLines)[0]);
  add(secondary?"Un second murmure accompagne le premier : "+secondary.p.name+".":"Aujourd'hui, un écho se détache ; les autres restent présents en arrière-plan.");
  add(pick(bridges)[0]);
- add(pick(domainLines)[0]);
+ add(pick(insightLines)[0]||pick(domainLines)[0]);
  add(pick(breadthLines)[0]);
- add(pick(domainLines)[0]);
+ add(pick(itemLines.length?itemLines:domainLines)[0]);
  add("Le cristal ne juge pas le voyageur ; il lui tend un miroir de réflexion.");
  add("✧ LE CONSEIL DU GARDIEN ✧");
  add(pick(counselPool)[0]);
