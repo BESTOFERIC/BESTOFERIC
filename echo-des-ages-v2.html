@@ -801,7 +801,7 @@ function revealSynthesis(){
  const present=doors.map((d,i)=>({index:i,title:d.title,count:(observations[i]||[]).length,items:(observations[i]||[]).map(k=>d.items[k])})).filter(x=>x.count);
  const answer=document.getElementById("finalText");
  if(!selected.length){
-  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\\n\\n« Voyageur, aucune observation n'a été déposée dans le cristal. Le Gardien préfère attendre tes réponses plutôt que d'inventer une lecture. »";
+  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\n\n« Voyageur, aucune observation n'a été déposée dans le cristal. Le Gardien préfère attendre tes réponses plutôt que d'inventer une lecture. »";
   return;
  }
  // Une empreinte stable du questionnaire permet de varier les formulations
@@ -905,11 +905,11 @@ function revealSynthesis(){
   ending
  ];
  const sections=["I · LES SIGNES","II · LA SAGESSE","III · LE CHEMIN"];
- let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\\n12 MESURES · UNE LECTURE PERSONNALISÉE DES ONZE PORTES\\n\\n";
+ let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\n12 MESURES · UNE LECTURE PERSONNALISÉE DES ONZE PORTES\n\n";
  for(let s=0;s<3;s++){
-  out+=sections[s]+"\\n";
-  for(let i=0;i<4;i++){const n=s*4+i+1;out+=String(n).padStart(2,"0")+" · "+lines[n-1]+"\\n";}
-  out+="\\n";
+  out+=sections[s]+"\n";
+  for(let i=0;i<4;i++){const n=s*4+i+1;out+=String(n).padStart(2,"0")+" · "+lines[n-1]+"\n";}
+  out+="\n";
  }
  out+="Cette lecture est une réflexion poétique construite à partir de tes choix. Elle ne constitue ni une prédiction, ni un diagnostic, ni une vérité cachée sur toi.";
  answer.textContent=out;
