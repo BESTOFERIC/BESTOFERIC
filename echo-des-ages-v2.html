@@ -286,8 +286,7 @@ footer{position:relative;text-align:center;padding:22px;color:#8292a7;font-size:
 #doorPrompt{line-height:1.7;color:#c4d2e2}
 #finalPanel{display:none;border-color:#d8b46b;box-shadow:0 0 45px #d8b46b33}
 #finalText{white-space:pre-line;line-height:1.9;color:#e3edf7}
-#measurePicker .measure-choice{margin:4px;padding:9px 14px;border:1px solid #8ccff3;border-radius:20px;background:#142b49;color:#eaf6ff;cursor:pointer;font-size:12px;letter-spacing:1px}
-#measurePicker .measure-choice.active{background:linear-gradient(120deg,#d9c17f,#8fdfff);color:#101a2d;border-color:#fff2c2;box-shadow:0 0 18px #8bdfff88}
+#measurePicker{display:none!important}
 #finalDoor{display:none;margin:28px auto;padding:20px;max-width:300px;border:2px solid #d8b46b;border-radius:90px 90px 8px 8px;background:radial-gradient(ellipse,#285477,#08101d);box-shadow:0 0 35px #55bfff66;cursor:pointer;color:#f0d28b;letter-spacing:3px}
 #finalDoor:hover{box-shadow:0 0 65px #55c5ff}
 #resetJourney{background:transparent;color:#9eb4ca;border:1px solid #53677d;padding:10px 16px;margin:8px}
@@ -714,7 +713,7 @@ footer{color:#b7cce5;text-shadow:0 0 12px #75dfff44}
   <div id="finalDoor">PORTE XII<br/>LE LIVRE DE LA RÉPONSE</div>
   <div id="finalPanel">
    <h3>LE LIVRE XII · L'ÉCHO DES SAGES</h3>
-   <p style="color:#c8ddf5;text-align:center;margin:14px auto 20px">12 MESURES · UNE LECTURE DIFFÉRENTE À CHAQUE QUESTIONNAIRE</p>
+   <p style="color:#c8ddf5;text-align:center;margin:14px auto 20px">12 MESURES FIXES · UNE SEULE LONGUEUR DE RÉPONSE</p>
    <p id="finalText"></p>
    <div style="text-align:center">
     <button class="action" onclick="revealSynthesis()">LIRE L'ANALYSE DU GARDIEN</button>
@@ -920,6 +919,33 @@ function closePopup(){document.getElementById("popup").style.display="none";}
 function enterLab(){document.getElementById("door").classList.add("open");setTimeout(()=>{document.getElementById("world").style.display="none";document.getElementById("lab").style.display="block";window.scrollTo(0,0);},700);}
 function leaveLab(){document.getElementById("lab").style.display="none";document.getElementById("world").style.display="block";document.getElementById("door").classList.remove("open");window.scrollTo(0,0);}
 document.addEventListener("mousemove",e=>{if(window.innerWidth<700)return;const x=(e.clientX/window.innerWidth-.5)*5;const y=(e.clientY/window.innerHeight-.5)*-3;document.getElementById("museum").style.transform="rotateY("+x+"deg) rotateX("+y+"deg)";});
+
+// SUPPRESSION DEFINITIVE DE L'ANCIEN CHOIX 12 / 24 / 36 MESURES
+(function(){
+ function removeOldMeasureChoices(){
+  const picker=document.getElementById("measurePicker");
+  if(picker) picker.remove();
+  const candidates=[...document.querySelectorAll("body *")];
+  for(const el of candidates){
+   if(el.children.length===0 && /^(12|24|36)\\s*MESURES$/i.test((el.textContent||"").trim())){
+    let box=el;
+    for(let i=0;i<4 && box.parentElement && box.parentElement!==document.body;i++){
+     box=box.parentElement;
+     const t=(box.innerText||box.textContent||"").toUpperCase();
+     if(t.includes("CHOISIS LA LONGUEUR") || (t.includes("12 MESURES")&&t.includes("24 MESURES")&&t.includes("36 MESURES"))){box.remove();break;}
+    }
+   }
+  }
+  for(const el of [...document.querySelectorAll("body *")]){
+   if(el.children.length===0 && /CHOISIS LA LONGUEUR DE LA PAROLE DU GARDIEN/i.test(el.textContent||"")){
+    const box=el.parentElement;
+    if(box && box!==document.body) box.remove();
+   }
+  }
+ }
+ removeOldMeasureChoices();
+ new MutationObserver(removeOldMeasureChoices).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
