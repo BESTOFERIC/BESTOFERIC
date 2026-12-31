@@ -270,7 +270,26 @@ footer{position:relative;text-align:center;padding:22px;color:#8292a7;font-size:
 #answerText{white-space:pre-line;color:#e3edf7}
 #resetObservations{background:transparent;color:#9eb4ca;border:1px solid #53677d;padding:9px 14px;margin:8px}
 @media(max-width:600px){#booksLab{grid-template-columns:1fr}.memoryBook{padding:14px}#bookXII{padding:17px}}
-\n</style>
+\n
+/* PARCOURS INITIATIQUE : ONZE PORTES ET LE LIVRE XII */
+#journey{max-width:900px;margin:26px auto;padding:0 12px}
+#guardianIntro,#doorPanel,#finalPanel{max-width:760px;margin:20px auto;padding:22px;border:1px solid #987c49;background:linear-gradient(145deg,#17263a,#0a1220);box-shadow:0 12px 35px #0007}
+#guardianIntro h3,#doorPanel h3,#finalPanel h3{color:#e5c477;letter-spacing:2px;font-weight:normal}
+#guardianSpeech{line-height:1.8;color:#dce9f5}
+#journeyProgress{font:12px Arial,sans-serif;letter-spacing:1.5px;color:#a9bfd5;margin:18px auto}
+#doorChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:20px 0;text-align:left}
+#doorChoices label{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #ffffff20;background:#0b1524;color:#e0e9f4;font:14px Arial,sans-serif;cursor:pointer}
+#doorChoices input{accent-color:#d8b46b;min-width:17px;min-height:17px}
+#doorNumber{font-size:12px;letter-spacing:3px;color:#8dcfff}
+#doorTitle{font-size:clamp(20px,4vw,28px);margin:10px 0;color:#e5c477}
+#doorPrompt{line-height:1.7;color:#c4d2e2}
+#finalPanel{display:none;border-color:#d8b46b;box-shadow:0 0 45px #d8b46b33}
+#finalText{white-space:pre-line;line-height:1.9;color:#e3edf7}
+#finalDoor{display:none;margin:28px auto;padding:20px;max-width:300px;border:2px solid #d8b46b;border-radius:90px 90px 8px 8px;background:radial-gradient(ellipse,#285477,#08101d);box-shadow:0 0 35px #55bfff66;cursor:pointer;color:#f0d28b;letter-spacing:3px}
+#finalDoor:hover{box-shadow:0 0 65px #55c5ff}
+#resetJourney{background:transparent;color:#9eb4ca;border:1px solid #53677d;padding:10px 16px;margin:8px}
+
+</style>
 </head>
 <body>
 <div id="world">
@@ -310,27 +329,34 @@ footer{position:relative;text-align:center;padding:22px;color:#8292a7;font-size:
 
 <section id="lab">
  <h2>LE LABORATOIRE DES MÉMOIRES</h2>
- <p>Tu as franchi le seuil. Le temps prend une autre forme ici.</p>
+ <p>Onze portes à traverser. Une douzième porte pour comprendre ce que tes observations racontent.</p>
  <div id="crystal"></div>
  <p>LE CRISTAL CENTRAL · NOYAU DES MÉMOIRES</p>
- <div id="orbs">
-  <button class="orb active" onclick="setLens(this,'STATISTIQUES')">STATISTIQUES</button>
-  <button class="orb" onclick="setLens(this,'MÉTHODES')">MÉTHODES</button>
-  <button class="orb" onclick="setLens(this,'SIGNAUX')">SIGNAUX</button>
-  <button class="orb" onclick="setLens(this,'PROFILS')">PROFILS</button>
-  <button class="orb" onclick="setLens(this,'PERFORMANCES')">PERFORMANCES</button>
-  <button class="orb" onclick="setLens(this,'CALENDRIER')">CALENDRIER</button>
-  <button class="orb" onclick="setLens(this,'FORMULES')">FORMULES</button>
+ <div id="journey">
+  <div id="guardianIntro">
+   <h3>RENCONTRE AVEC LE GARDIEN DU TEMPS</h3>
+   <p id="guardianSpeech">Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. Il n'y a pas de bonne ou de mauvaise réponse. À la fin, la douzième porte révélera une lecture de tes observations.</p>
+   <button class="action" onclick="beginJourney()">COMMENCER LE PARCOURS</button>
+  </div>
+  <div id="doorPanel" style="display:none">
+   <div id="doorNumber">PORTE I SUR XI</div>
+   <h3 id="doorTitle">Les bruits du monde</h3>
+   <p id="doorPrompt">Quels sons as-tu rencontrés récemment ?</p>
+   <div id="doorChoices"></div>
+   <p id="journeyProgress">PORTE 1 SUR 11 · 0 OBSERVATION</p>
+   <button class="action" onclick="nextDoor()">VALIDER ET PASSER À LA PORTE SUIVANTE</button>
+  </div>
+  <div id="finalDoor">PORTE XII<br/>LE LIVRE DE LA RÉPONSE</div>
+  <div id="finalPanel">
+   <h3>LE LIVRE XII · LA SYNTHÈSE DES MÉMOIRES</h3>
+   <p id="finalText"></p>
+   <div style="text-align:center">
+    <button class="action" onclick="revealSynthesis()">LIRE L'ANALYSE DU GARDIEN</button>
+    <button id="resetJourney" onclick="restartJourney()">RECOMMENCER LE VOYAGE</button>
+   </div>
+  </div>
  </div>
- <div id="lensNote">Choisis les éléments que tu rencontres dans ta vie quotidienne. Le laboratoire reliera tes observations.</div>
- <div id="progress">0 OBSERVATION SÉLECTIONNÉE · 11 LIVRES À EXPLORER</div>
- <div id="booksLab"></div>
- <div id="bookXII">
-  <h3>LIVRE XII · LA RÉPONSE</h3>
-  <p id="answerText">Le douzième livre attend tes observations. Coche quelques éléments dans les onze livres : il composera ensuite une réflexion à partir de tes choix.</p>
-  <div style="text-align:center"><button class="action" onclick="generateAnswer()">RÉVÉLER LA SYNTHÈSE</button><button id="resetObservations" onclick="resetObservations()">EFFACER MES CHOIX</button></div>
- </div>
- <div id="message">Le laboratoire attend ton exploration.</div>
+ <div id="message">Le Gardien attend ton exploration.</div>
  <button class="action" onclick="leaveLab()">RETOURNER À LA BIBLIOTHÈQUE</button>
 </section>
 
@@ -345,139 +371,65 @@ footer{position:relative;text-align:center;padding:22px;color:#8292a7;font-size:
 <footer>ÉCHO DES ÂGES · OBSERVER LE MONDE AUTREMENT</footer>
 
 <script>
-const names=[
- "SAL MEMORIAE","DULCIS VELUM","AQUA MEMORIAE",
- "PULVIS MEMORIAE","VENTUS MEMORIAE","UMBRA NULLA",
- "LE LIVRE DES ORIGINES","LE LIVRE DES SONGES",
- "LE LIVRE DES PASSAGES","LE LIVRE DU SILENCE",
- "LE LIVRE DU TEMPS"
-];
+const names=["SAL MEMORIAE","DULCIS VELUM","AQUA MEMORIAE","PULVIS MEMORIAE","VENTUS MEMORIAE","UMBRA NULLA","LE LIVRE DES ORIGINES","LE LIVRE DES SONGES","LE LIVRE DES PASSAGES","LE LIVRE DU SILENCE","LE LIVRE DU TEMPS"];
 const shelf=document.getElementById("books");
-names.forEach((name,i)=>{
- const b=document.createElement("div");
- b.className="book";
- b.style.setProperty("--h",(105+(i%4)*16)+"px");
- b.dataset.n=String(i+1).padStart(2,"0");
- b.title=name;
- b.onclick=()=>showMessage(name,
- "Livre numéro "+(i+1)+". Dans le laboratoire, retrouve son espace d'observation et coche les éléments de ton quotidien.");
- shelf.appendChild(b);
-});
-const memoryData=[
- {title:"I · LES BRUITS",desc:"Les sons qui remplissent nos journées.",items:["Moteurs et circulation","Klaxons et sirènes","Trains, bus et transports","Travaux et machines","Télévision ou radio en fond","Voix, voisins et conversations","Notifications et sonneries","Bruits répétitifs la nuit"]},
- {title:"II · LES ODEURS",desc:"Les odeurs familières ou inhabituelles.",items:["Cuisine et repas","Parfums et produits ménagers","Pollution et gaz d'échappement","Humidité ou renfermé","Fleurs, arbres et nature","Odeurs dans les transports","Odeurs inhabituelles dans un lieu"]},
- {title:"III · LES HABITUDES",desc:"Les gestes que l'on répète presque automatiquement.",items:["Regarder le téléphone au réveil","Boire un café ou une boisson habituelle","Consulter les réseaux sociaux","Suivre un trajet régulier","Manger à heures fixes","Regarder les informations","Se coucher à une heure habituelle"]},
- {title:"IV · LES GESTES",desc:"Les petits gestes qui composent une journée.",items:["Attendre ou faire la queue","Regarder l'heure","Ouvrir et fermer une porte","Marcher vite ou lentement","Ranger ou nettoyer","Faire plusieurs choses à la fois","Répéter un geste sans y penser"]},
- {title:"V · LES COMPORTEMENTS",desc:"Les attitudes observées autour de soi, sans juger les personnes.",items:["Impatience dans une file ou la circulation","Entraide spontanée","Indifférence à ce qui se passe autour","Politesse et salutations","Agitation ou précipitation","Attention portée aux autres","Conflits ou tensions visibles"]},
- {title:"VI · LES PAROLES",desc:"La place des mots, des conversations et du silence.",items:["Conversations dans les lieux publics","Discussions au téléphone","Voix fortes ou disputes","Répétition des mêmes sujets","Rumeurs ou informations non vérifiées","Moments de silence","Écoute attentive entre personnes"]},
- {title:"VII · LES IMAGES",desc:"Ce qui sollicite notre regard.",items:["Écrans allumés autour de soi","Publicités et affiches","Actualités en continu","Vidéos courtes et défilement","Panneaux et signalisations","Images de violence ou d'urgence","Paysages et scènes de nature"]},
- {title:"VIII · LES DÉPLACEMENTS",desc:"Les mouvements dans les rues et les espaces partagés.",items:["Embouteillages","Transports en commun bondés","Attente à un arrêt ou une gare","Personnes pressées","Vélos et trottinettes","Stationnement et recherche de place","Rues calmes ou désertes"]},
- {title:"IX · LES ÉMOTIONS",desc:"Les ressentis que l'on peut identifier chez soi.",items:["Stress ou tension","Joie ou amusement","Ennui ou lassitude","Surprise","Impatience","Apaisement","Fatigue mentale","Curiosité"]},
- {title:"X · LE TEMPS",desc:"Les rythmes qui organisent la journée et la semaine.",items:["Bruits du matin","Agitation de midi","Retour du travail en fin de journée","Silence ou activité nocturne","Répétition d'un phénomène à la même heure","Différence entre semaine et week-end","Changement lié aux saisons"]},
- {title:"XI · L'ENVIRONNEMENT",desc:"Le cadre dans lequel nous vivons.",items:["Chaleur ou froid","Pluie, vent ou orage","Lumière naturelle ou artificielle","Espaces verts et animaux","Air chargé ou poussiéreux","Travaux dans le quartier","Espaces calmes","Espaces très fréquentés"]}
+names.forEach((name,i)=>{const b=document.createElement("div");b.className="book";b.style.setProperty("--h",(105+(i%4)*16)+"px");b.dataset.n=String(i+1).padStart(2,"0");b.title=name;b.onclick=()=>showMessage(name,"Une mémoire attend d'être révélée. Le parcours des onze portes t'invitera à observer ton quotidien.");shelf.appendChild(b);});
+const doors=[
+ {title:"I · LES BRUITS DU MONDE",prompt:"Quels sons as-tu rencontrés dans ton quotidien ?",items:["Moteurs et circulation","Klaxons et sirènes","Trains, bus et transports","Travaux et machines","Télévision ou radio en fond","Voix, voisins et conversations","Notifications et sonneries","Bruits répétitifs la nuit","Un silence inhabituel"]},
+ {title:"II · LES ODEURS",prompt:"Quelles odeurs as-tu remarquées autour de toi ?",items:["Cuisine et repas","Parfums et produits ménagers","Pollution ou gaz d'échappement","Humidité ou renfermé","Fleurs, arbres et nature","Odeurs dans les transports","Une odeur inhabituelle"]},
+ {title:"III · LES HABITUDES",prompt:"Quels gestes ou rituels reviennent dans tes journées ?",items:["Regarder le téléphone au réveil","Boire un café ou une boisson habituelle","Consulter les réseaux sociaux","Suivre un trajet régulier","Manger à heures fixes","Regarder les informations","Se coucher à une heure habituelle","Vérifier plusieurs fois la même chose"]},
+ {title:"IV · LES GESTES ET LES OBJETS",prompt:"Quelles actions ordinaires as-tu observées ou répétées ?",items:["Attendre ou faire la queue","Regarder l'heure","Ouvrir et fermer une porte","Marcher vite ou lentement","Ranger ou nettoyer","Faire plusieurs choses à la fois","Utiliser toujours le même objet","Répéter un geste sans y penser"]},
+ {title:"V · LES PERSONNES CROISÉES",prompt:"Quelles rencontres ou attitudes as-tu remarquées ? Coche des situations, sans identifier ni juger les personnes.",items:["Une personne pressée","Une personne qui semble attendre","Une personne qui téléphone","Une personne qui aide quelqu'un","Un échange de sourires ou de salutations","Une conversation animée","Une personne absorbée par son écran","Une personne seule dans un lieu fréquenté","Un groupe qui discute"]},
+ {title:"VI · LES PAROLES ET LES SILENCES",prompt:"Qu'as-tu entendu dans les échanges autour de toi ?",items:["Conversations dans les lieux publics","Discussions au téléphone","Voix fortes ou disputes","Rires et plaisanteries","Répétition des mêmes sujets","Informations ou rumeurs","Moments de silence","Écoute attentive entre personnes"]},
+ {title:"VII · LES IMAGES ET LES ÉCRANS",prompt:"Qu'est-ce qui a attiré ton regard ?",items:["Écrans allumés autour de soi","Publicités et affiches","Actualités en continu","Vidéos courtes et défilement","Panneaux et signalisations","Images de nature ou paysages","Images inquiétantes ou urgentes"]},
+ {title:"VIII · LES DÉPLACEMENTS",prompt:"Quels mouvements as-tu rencontrés dans les rues et les transports ?",items:["Embouteillages","Transports en commun bondés","Attente à un arrêt ou une gare","Personnes qui courent ou se dépêchent","Vélos et trottinettes","Recherche d'une place de stationnement","Rues calmes ou désertes","Croisements de foule"]},
+ {title:"IX · LES ÉMOTIONS ET LES AMBIANCES",prompt:"Quelles ambiances ou émotions as-tu ressenties ? Il s'agit de ton ressenti, pas d'une lecture certaine des autres.",items:["Stress ou tension","Joie ou amusement","Ennui ou lassitude","Surprise","Impatience","Apaisement","Fatigue mentale","Curiosité","Sensation de calme"]},
+ {title:"X · LE TEMPS ET LES RYTHMES",prompt:"À quels rythmes ou répétitions as-tu été confronté ?",items:["Bruits du matin","Agitation de midi","Retour du travail en fin de journée","Activité nocturne","Un phénomène qui revient à la même heure","Différence entre semaine et week-end","Changement lié aux saisons","Attente qui semble longue"]},
+ {title:"XI · L'ENVIRONNEMENT",prompt:"Quel cadre physique as-tu rencontré autour de toi ?",items:["Chaleur ou froid","Pluie, vent ou orage","Lumière naturelle ou artificielle","Espaces verts et animaux","Air chargé ou poussiéreux","Travaux dans le quartier","Espaces calmes","Espaces très fréquentés","Un lieu qui a changé"]}
 ];
-const lensDescriptions={
- "STATISTIQUES":"Observer les éléments qui reviennent le plus souvent. Le nombre de cases cochées indique uniquement tes observations, pas une mesure scientifique de ton environnement.",
- "MÉTHODES":"Avancer livre après livre : observer, cocher, comparer, puis prendre du recul. Une observation isolée ne suffit pas à tirer une conclusion.",
- "SIGNAUX":"Repérer les éléments inhabituels, répétitifs ou particulièrement présents dans ton quotidien.",
- "PROFILS":"Décrire des situations et des comportements sans coller d'étiquette aux personnes. On observe des faits, pas la valeur des individus.",
- "PERFORMANCES":"Explorer ce qui sollicite ton attention, ce qui l'interrompt et ce qui te permet de retrouver du calme.",
- "CALENDRIER":"Comparer les moments de la journée, les jours de semaine et les saisons pour repérer les rythmes.",
- "FORMULES":"Relier plusieurs observations pour construire une réflexion nuancée, sans prétendre expliquer toute une situation."
-};
-const selected=new Set();
-function buildMemoryBooks(){
- const host=document.getElementById("booksLab");
- memoryData.forEach((book,index)=>{
-  const card=document.createElement("article");
-  card.className="memoryBook";
-  const heading=document.createElement("h3");heading.textContent=book.title;card.appendChild(heading);
-  const desc=document.createElement("p");desc.textContent=book.desc;card.appendChild(desc);
-  book.items.forEach((item,j)=>{
-   const key=index+"-"+j;
-   const label=document.createElement("label");
-   const check=document.createElement("input");check.type="checkbox";check.checked=selected.has(key);
-   check.addEventListener("change",()=>{
-    if(check.checked)selected.add(key);else selected.delete(key);
-    updateProgress();
-   });
-   const span=document.createElement("span");span.textContent=item;
-   label.append(check,span);card.appendChild(label);
-  });
-  host.appendChild(card);
- });
+let currentDoor=0;
+const observations={};
+function beginJourney(){document.getElementById("guardianIntro").style.display="none";document.getElementById("doorPanel").style.display="block";currentDoor=0;renderDoor();}
+function renderDoor(){
+ const d=doors[currentDoor];document.getElementById("doorNumber").textContent="PORTE "+(currentDoor+1)+" SUR XI";
+ document.getElementById("doorTitle").textContent=d.title;document.getElementById("doorPrompt").textContent=d.prompt;
+ const host=document.getElementById("doorChoices");host.innerHTML="";
+ d.items.forEach((item,i)=>{const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=(observations[currentDoor]||[]).includes(i);cb.addEventListener("change",()=>{if(!observations[currentDoor])observations[currentDoor]=[];if(cb.checked&&!observations[currentDoor].includes(i))observations[currentDoor].push(i);if(!cb.checked)observations[currentDoor]=observations[currentDoor].filter(x=>x!==i);});const span=document.createElement("span");span.textContent=item;label.append(cb,span);host.appendChild(label);});
+ const total=Object.values(observations).reduce((n,a)=>n+a.length,0);document.getElementById("journeyProgress").textContent="PORTE "+(currentDoor+1)+" SUR 11 · "+total+" OBSERVATION"+(total>1?"S":"")+" NOTÉE"+(total>1?"S":"");
+ document.getElementById("guardianSpeech").textContent="Prends ton temps. Observe cette porte et coche uniquement ce que tu as réellement rencontré. Je t'attends de l'autre côté.";
 }
-function updateProgress(){
- const count=selected.size;
- document.getElementById("progress").textContent=count+" OBSERVATION"+(count>1?"S":"")+" SÉLECTIONNÉ"+(count>1?"S":"")+" · "+memoryData.length+" LIVRES À EXPLORER";
+function nextDoor(){
+ if(currentDoor<doors.length-1){currentDoor++;renderDoor();window.scrollTo({top:document.getElementById("doorPanel").offsetTop-20,behavior:"smooth"});return;}
+ document.getElementById("doorPanel").style.display="none";document.getElementById("finalDoor").style.display="block";
+ document.getElementById("guardianSpeech").textContent="Tu as traversé les onze portes. Tes observations sont rassemblées. Si tu es prêt, je vais ouvrir la dernière porte.";
+ document.getElementById("guardianIntro").style.display="block";
+ document.querySelector("#guardianIntro h3").textContent="LE GARDIEN DU TEMPS · LE DERNIER SEUIL";
+ document.querySelector("#guardianIntro button").textContent="OUVRIR LA DOUZIÈME PORTE";
+ document.querySelector("#guardianIntro button").onclick=openFinalDoor;
 }
-function setLens(button,name){
- document.querySelectorAll(".orb").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- document.getElementById("lensNote").textContent=lensDescriptions[name]+" Observations sélectionnées : "+selected.size+".";
+function openFinalDoor(){document.getElementById("guardianIntro").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("finalPanel").style.display="block";revealSynthesis();window.scrollTo({top:document.getElementById("finalPanel").offsetTop-20,behavior:"smooth"});}
+function revealSynthesis(){
+ const total=Object.values(observations).reduce((n,a)=>n+a.length,0);
+ const present=doors.map((d,i)=>({title:d.title,items:(observations[i]||[]).map(k=>d.items[k])})).filter(x=>x.items.length);
+ let out="";
+ if(!total){out="Tu as traversé les onze portes sans cocher d'observation. Le livre XII ne peut pas inventer ton quotidien. Recommence le parcours et sélectionne les éléments que tu as réellement rencontrés.";document.getElementById("finalText").textContent=out;return;}
+ const top=present.slice().sort((a,b)=>b.items.length-a.items.length)[0];
+ out="TES OBSERVATIONS\nTu as relevé "+total+" élément"+(total>1?"s":"")+" dans "+present.length+" porte"+(present.length>1?"s":"")+" sur onze.\n\nLES DOMAINES QUI RESSORTENT\n"+present.map(x=>x.title+" : "+x.items.length+" observation(s) — "+x.items.join(", ")).join("\n")+"\n\nLECTURE DU GARDIEN\nLe domaine le plus représenté dans tes réponses est "+top.title.toLowerCase()+". Cela indique ce que tu as le plus coché au cours de cette exploration, pas nécessairement ce qui occupe le plus de place dans toute ta vie. ";
+ if(present.length>=3)out+="Tes choix touchent plusieurs aspects du quotidien. Ils invitent à regarder les liens possibles entre l'environnement, les rencontres, les habitudes et les rythmes. ";
+ else out+="Tes réponses se concentrent sur peu de domaines. Une prochaine exploration pourrait élargir le regard à d'autres aspects de ton quotidien. ";
+ const noise=(observations[0]||[]).length,habits=(observations[2]||[]).length,people=(observations[4]||[]).length,environment=(observations[10]||[]).length;
+ if(noise&&habits)out+="Tu as coché à la fois des bruits et des habitudes : une question intéressante est de savoir comment les sons familiers accompagnent ou interrompent tes routines. ";
+ if(people&&noise)out+="Les rencontres et les bruits apparaissent ensemble : observe si certains lieux ou moments concentrent à la fois davantage de passages et de sollicitations sonores. ";
+ if(environment&&noise)out+="L'environnement et les sons sont tous deux présents : le cadre d'un lieu peut modifier l'ambiance sonore que tu remarques. ";
+ out+="\n\nLA QUESTION DU GARDIEN\nParmi tout ce que tu as observé, qu'est-ce qui mérite davantage ton attention demain ? Qu'est-ce qui est devenu si habituel que tu ne le remarques presque plus ?\n\nCette synthèse est une réflexion descriptive fondée uniquement sur tes cases cochées. Elle ne constitue ni un diagnostic, ni une évaluation psychologique, ni une vérité générale.";
+ document.getElementById("finalText").textContent=out;
 }
-function generateAnswer(){
- const count=selected.size;
- const answer=document.getElementById("answerText");
- if(!count){
-  answer.textContent="Le livre XII n'a pas encore de matière à interpréter. Ouvre les onze livres et coche les éléments que tu rencontres réellement. La réflexion apparaîtra à partir de tes observations.";
-  return;
- }
- const byBook=memoryData.map((book,i)=>({title:book.title,items:book.items.filter((item,j)=>selected.has(i+"-"+j))})).filter(x=>x.items.length);
- const dominant=byBook.slice().sort((a,b)=>b.items.length-a.items.length)[0];
- const domains=byBook.map(x=>x.title.replace(/^[IVX]+ · /,"").toLowerCase()).join(", ");
- const lines=[];
- lines.push("Tu as sélectionné "+count+" observation"+(count>1?"s":"")+" dans "+byBook.length+" livre"+(byBook.length>1?"s":"")+".");
- lines.push("Les domaines présents dans ton relevé sont : "+domains+".");
- lines.push("Le domaine le plus représenté est "+dominant.title.replace(/^[IVX]+ · /,"").toLowerCase()+", avec "+dominant.items.length+" élément"+(dominant.items.length>1?"s":"")+" coché"+(dominant.items.length>1?"s":"")+".");
- if(byBook.length===1){
-  lines.push("Pour l'instant, tes observations se concentrent sur un seul domaine. Tu peux explorer d'autres livres pour élargir le regard.");
- }else{
-  lines.push("Plusieurs dimensions de ton quotidien se croisent. Leur présence simultanée invite à regarder comment l'environnement, les habitudes et les rythmes peuvent se répondre.");
- }
- const sound=selected.has("0-0")||selected.has("0-1")||selected.has("0-2")||selected.has("0-3");
- const routine=byBook.some(x=>x.title.startsWith("III")||x.title.startsWith("IV")||x.title.startsWith("X"));
- if(sound&&routine)lines.push("Le bruit et les habitudes apparaissent ensemble dans tes choix : une piste de réflexion serait de distinguer ce que tu remarques encore de ce que tu as appris à laisser en arrière-plan.");
- lines.push("Question du Gardien : parmi ces éléments, lequel influence réellement ta journée, et lequel est simplement devenu une présence familière ?");
- lines.push("Cette synthèse est une lecture de tes cases cochées, pas un diagnostic ni une vérité générale. Tu peux modifier tes choix et relire le livre XII.");
- answer.textContent=lines.join("\n\n");
-}
-function resetObservations(){
- selected.clear();
- document.querySelectorAll("#booksLab input[type=checkbox]").forEach(c=>c.checked=false);
- updateProgress();
- document.getElementById("answerText").textContent="Tes choix ont été effacés. Les onze livres sont de nouveau ouverts à l'exploration.";
-}
-buildMemoryBooks();
-function showMessage(title,text){
- document.getElementById("popTitle").textContent=title;
- document.getElementById("popText").textContent=text;
- document.getElementById("popup").style.display="flex";
-}
-function closePopup(){
- document.getElementById("popup").style.display="none";
-}
-function enterLab(){
- document.getElementById("door").classList.add("open");
- setTimeout(()=>{
-  document.getElementById("world").style.display="none";
-  document.getElementById("lab").style.display="block";
-  window.scrollTo(0,0);
- },700);
-}
-function leaveLab(){
- document.getElementById("lab").style.display="none";
- document.getElementById("world").style.display="block";
- document.getElementById("door").classList.remove("open");
- window.scrollTo(0,0);
-}
-document.addEventListener("mousemove",e=>{
- if(window.innerWidth<700)return;
- const x=(e.clientX/window.innerWidth-.5)*5;
- const y=(e.clientY/window.innerHeight-.5)*-3;
- document.getElementById("museum").style.transform=
- "rotateY("+x+"deg) rotateX("+y+"deg)";
-});
+function restartJourney(){for(const k of Object.keys(observations))delete observations[k];currentDoor=0;document.getElementById("finalPanel").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("guardianIntro").style.display="block";document.getElementById("doorPanel").style.display="none";document.querySelector("#guardianIntro h3").textContent="RENCONTRE AVEC LE GARDIEN DU TEMPS";document.getElementById("guardianSpeech").textContent="Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. À la fin, la douzième porte révélera une lecture de tes observations.";const btn=document.querySelector("#guardianIntro button");btn.textContent="COMMENCER LE PARCOURS";btn.onclick=beginJourney;}
+function showMessage(title,text){document.getElementById("popTitle").textContent=title;document.getElementById("popText").textContent=text;document.getElementById("popup").style.display="flex";}
+function closePopup(){document.getElementById("popup").style.display="none";}
+function enterLab(){document.getElementById("door").classList.add("open");setTimeout(()=>{document.getElementById("world").style.display="none";document.getElementById("lab").style.display="block";window.scrollTo(0,0);},700);}
+function leaveLab(){document.getElementById("lab").style.display="none";document.getElementById("world").style.display="block";document.getElementById("door").classList.remove("open");window.scrollTo(0,0);}
+document.addEventListener("mousemove",e=>{if(window.innerWidth<700)return;const x=(e.clientX/window.innerWidth-.5)*5;const y=(e.clientY/window.innerHeight-.5)*-3;document.getElementById("museum").style.transform="rotateY("+x+"deg) rotateX("+y+"deg)";});
 </script>
 </body>
 </html>
