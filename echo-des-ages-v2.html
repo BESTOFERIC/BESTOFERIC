@@ -504,6 +504,84 @@ footer{color:#b7cce5;text-shadow:0 0 12px #75dfff44}
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}
 }
 
+/* ONZE ROYAUMES : UNE IDENTITE VISUELLE DISTINCTE PAR PORTE */
+#doorPanel{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:440px;padding:clamp(24px,5vw,48px);
+ border:1px solid var(--realm-edge);
+ border-radius:var(--realm-shape);
+ background:
+  radial-gradient(ellipse at 82% 12%,var(--realm-glow),transparent 38%),
+  radial-gradient(ellipse at 12% 88%,var(--realm-glow),transparent 34%),
+  linear-gradient(145deg,var(--realm-bg1),var(--realm-bg2) 72%);
+ box-shadow:0 20px 70px var(--realm-shadow),inset 0 0 55px var(--realm-inner);
+ transition:background 1s,border-radius .8s,border-color .8s,box-shadow .8s;
+}
+#doorPanel:before{
+ content:attr(data-symbol);position:absolute;z-index:-1;right:4%;top:3%;
+ width:clamp(150px,27vw,260px);height:clamp(150px,27vw,260px);
+ display:grid;place-items:center;border:1px solid var(--realm-edge);
+ border-radius:var(--realm-orbit);color:var(--realm-light);
+ font-size:clamp(100px,18vw,190px);font-family:Georgia,serif;
+ opacity:.16;text-shadow:0 0 35px var(--realm-light),0 0 75px var(--realm-glow);
+ box-shadow:0 0 55px var(--realm-glow),inset 0 0 45px var(--realm-glow);
+ transform:rotate(var(--realm-tilt));pointer-events:none;
+}
+#doorPanel:after{
+ content:"";position:absolute;z-index:-1;left:-12%;bottom:-38%;
+ width:70%;height:65%;border:1px solid var(--realm-edge);
+ border-radius:50%;box-shadow:0 0 45px var(--realm-glow),inset 0 0 35px var(--realm-glow);
+ opacity:.32;pointer-events:none;
+}
+#doorPanel>*{position:relative;z-index:1}
+#doorSigil{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin:0 0 24px;text-align:left}
+#doorSigil .sigil-symbol{font:52px Georgia,serif;color:var(--realm-light);line-height:1;text-shadow:0 0 22px var(--realm-glow)}
+#doorSigil .sigil-realm{font:11px Arial,sans-serif;letter-spacing:3px;color:var(--realm-light);text-transform:uppercase}
+#doorSigil .sigil-hint{font:italic 14px Georgia,serif;color:var(--realm-copy);max-width:440px}
+#doorNumber{color:var(--realm-light)!important;letter-spacing:4px}
+#doorTitle{color:var(--realm-light)!important;text-shadow:0 0 20px var(--realm-glow);max-width:75%;line-height:1.35}
+#doorPrompt{color:var(--realm-copy)!important;max-width:650px}
+#doorChoices label{
+ border:1px solid var(--realm-edge)!important;
+ border-radius:var(--realm-card-shape)!important;
+ background:linear-gradient(135deg,var(--realm-card),#07101b99)!important;
+ box-shadow:inset 0 0 18px var(--realm-inner);
+ transition:transform .25s,border-color .25s,background .25s;
+}
+#doorChoices label:hover{transform:translateY(-3px);border-color:var(--realm-light)!important}
+#doorChoices input{accent-color:var(--realm-light)!important}
+#journeyProgress{color:var(--realm-light)!important}
+#doorPanel .action{
+ background:linear-gradient(120deg,var(--realm-light),var(--realm-button))!important;
+ border-color:var(--realm-light)!important;color:#101321!important;
+ border-radius:40px 12px 40px 12px!important;
+ box-shadow:0 0 25px var(--realm-glow);
+}
+#lab[data-realm="sound"]{background:radial-gradient(ellipse at 50% 25%,#164e72,#071321 72%)}
+#lab[data-realm="scent"]{background:radial-gradient(ellipse at 50% 25%,#673d61,#170e25 72%)}
+#lab[data-realm="ritual"]{background:radial-gradient(ellipse at 50% 25%,#70552c,#171426 72%)}
+#lab[data-realm="motion"]{background:radial-gradient(ellipse at 50% 25%,#17635b,#071b22 72%)}
+#lab[data-realm="encounter"]{background:radial-gradient(ellipse at 50% 25%,#754052,#1b1024 72%)}
+#lab[data-realm="voice"]{background:radial-gradient(ellipse at 50% 25%,#4c3a82,#100f29 72%)}
+#lab[data-realm="vision"]{background:radial-gradient(ellipse at 50% 25%,#244d91,#080f2b 72%)}
+#lab[data-realm="path"]{background:radial-gradient(ellipse at 50% 25%,#246b61,#081c20 72%)}
+#lab[data-realm="heart"]{background:radial-gradient(ellipse at 50% 25%,#8a405e,#260f27 72%)}
+#lab[data-realm="time"]{background:radial-gradient(ellipse at 50% 25%,#69502b,#171326 72%)}
+#lab[data-realm="nature"]{background:radial-gradient(ellipse at 50% 25%,#356b48,#0a1c1c 72%)}
+#doorPanel[data-theme="sound"]{--realm-light:#8cecff;--realm-button:#3187b8;--realm-copy:#c6efff;--realm-edge:#72dfff88;--realm-glow:#32bfff55;--realm-shadow:#168ec455;--realm-inner:#2da9e522;--realm-bg1:#123c58;--realm-bg2:#081827;--realm-card:#123c55aa;--realm-shape:52px 18px 52px 18px;--realm-card-shape:22px 8px 22px 8px;--realm-orbit:50%;--realm-tilt:-12deg}
+#doorPanel[data-theme="scent"]{--realm-light:#ffc4dc;--realm-button:#d58ba9;--realm-copy:#ffe1ed;--realm-edge:#f5a9ce99;--realm-glow:#f17ab955;--realm-shadow:#b94f8c55;--realm-inner:#f17ab922;--realm-bg1:#57304f;--realm-bg2:#211326;--realm-card:#5b3150aa;--realm-shape:48% 18px 48% 18px;--realm-card-shape:50px 12px 50px 12px;--realm-orbit:44% 56% 48% 52%;--realm-tilt:9deg}
+#doorPanel[data-theme="ritual"]{--realm-light:#f5d28a;--realm-button:#c38d45;--realm-copy:#f8e6bf;--realm-edge:#e8c47799;--realm-glow:#e8ad4c55;--realm-shadow:#9a672e55;--realm-inner:#e8ad4c22;--realm-bg1:#57401f;--realm-bg2:#1d1820;--realm-card:#594323aa;--realm-shape:50% 50% 24px 24px / 32% 32% 18px 18px;--realm-card-shape:50%;--realm-orbit:50%;--realm-tilt:0deg}
+#doorPanel[data-theme="motion"]{--realm-light:#9df8d4;--realm-button:#53bca0;--realm-copy:#d2ffeb;--realm-edge:#79e8c299;--realm-glow:#39d5a255;--realm-shadow:#168d7255;--realm-inner:#39d5a222;--realm-bg1:#164a45;--realm-bg2:#081d22;--realm-card:#164b46aa;--realm-shape:18px 55px 18px 55px;--realm-card-shape:8px 28px 8px 28px;--realm-orbit:38% 62% 48% 52%;--realm-tilt:18deg}
+#doorPanel[data-theme="encounter"]{--realm-light:#ffd0b6;--realm-button:#d68a75;--realm-copy:#ffe5d9;--realm-edge:#f3b49d99;--realm-glow:#f28e8955;--realm-shadow:#a74e6955;--realm-inner:#f28e8922;--realm-bg1:#63394b;--realm-bg2:#211526;--realm-card:#653c50aa;--realm-shape:38px 38px 65px 12px;--realm-card-shape:30px 12px 30px 12px;--realm-orbit:42% 58% 36% 64%;--realm-tilt:-8deg}
+#doorPanel[data-theme="voice"]{--realm-light:#d0baff;--realm-button:#9278d4;--realm-copy:#e9ddff;--realm-edge:#b49aff99;--realm-glow:#9c7cff55;--realm-shadow:#6851b455;--realm-inner:#9c7cff22;--realm-bg1:#403365;--realm-bg2:#17132d;--realm-card:#493a70aa;--realm-shape:50% 50% 22px 22px / 24% 24% 10% 10%;--realm-card-shape:50% 12px 50% 12px;--realm-orbit:50% 40% 50% 40%;--realm-tilt:6deg}
+#doorPanel[data-theme="vision"]{--realm-light:#a9d8ff;--realm-button:#5d8fe0;--realm-copy:#d9ebff;--realm-edge:#82bfff99;--realm-glow:#5daaff55;--realm-shadow:#3269bd55;--realm-inner:#5daaff22;--realm-bg1:#1d416e;--realm-bg2:#0b1730;--realm-card:#214778aa;--realm-shape:22px 55px 22px 55px;--realm-card-shape:12px 28px 12px 28px;--realm-orbit:20%;--realm-tilt:45deg}
+#doorPanel[data-theme="path"]{--realm-light:#b5f0bb;--realm-button:#75b783;--realm-copy:#e0ffe3;--realm-edge:#9be0a099;--realm-glow:#67d78a55;--realm-shadow:#388c5755;--realm-inner:#67d78a22;--realm-bg1:#28533d;--realm-bg2:#0b211f;--realm-card:#315b43aa;--realm-shape:70px 12px 70px 12px;--realm-card-shape:35px 8px 35px 8px;--realm-orbit:50% 20% 50% 20%;--realm-tilt:-18deg}
+#doorPanel[data-theme="heart"]{--realm-light:#ffb8d0;--realm-button:#d8789a;--realm-copy:#ffe0eb;--realm-edge:#f49ab999;--realm-glow:#ed79a755;--realm-shadow:#a8497755;--realm-inner:#ed79a722;--realm-bg1:#63304d;--realm-bg2:#241226;--realm-card:#693652aa;--realm-shape:55% 18px 55% 18px;--realm-card-shape:50% 50% 14px 14px;--realm-orbit:48% 52% 40% 60%;--realm-tilt:-10deg}
+#doorPanel[data-theme="time"]{--realm-light:#ffe2a0;--realm-button:#c99c52;--realm-copy:#fff0ca;--realm-edge:#f2d18a99;--realm-glow:#e7bc6555;--realm-shadow:#9e793e55;--realm-inner:#e7bc6522;--realm-bg1:#5b482b;--realm-bg2:#21182a;--realm-card:#5b482daa;--realm-shape:50% 50% 14px 14px / 45% 45% 8% 8%;--realm-card-shape:40px 12px 40px 12px;--realm-orbit:50%;--realm-tilt:14deg}
+#doorPanel[data-theme="nature"]{--realm-light:#c1f0b5;--realm-button:#82bb78;--realm-copy:#e5ffdb;--realm-edge:#a5df9299;--realm-glow:#8cda7655;--realm-shadow:#4c985355;--realm-inner:#8cda7622;--realm-bg1:#34583b;--realm-bg2:#10251f;--realm-card:#3a6241aa;--realm-shape:18px 55px 55px 18px;--realm-card-shape:28px 8px 28px 8px;--realm-orbit:36% 64% 52% 48%;--realm-tilt:12deg}
+@media(max-width:600px){#doorPanel{min-height:0;padding:24px 18px}#doorPanel:before{right:-8%;top:7%;opacity:.11}#doorTitle{max-width:100%}#doorChoices{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#doorPanel,#doorChoices label{transition:none}}
+
 </style>
 </head>
 <body>
@@ -602,11 +680,33 @@ const doors=[
  {title:"X · LE TEMPS ET LES RYTHMES",prompt:"À quels rythmes ou répétitions as-tu été confronté ?",items:["Bruits du matin","Agitation de midi","Retour du travail en fin de journée","Activité nocturne","Un phénomène qui revient à la même heure","Différence entre semaine et week-end","Changement lié aux saisons","Attente qui semble longue"]},
  {title:"XI · L'ENVIRONNEMENT",prompt:"Quel cadre physique as-tu rencontré autour de toi ?",items:["Chaleur ou froid","Pluie, vent ou orage","Lumière naturelle ou artificielle","Espaces verts et animaux","Air chargé ou poussiéreux","Travaux dans le quartier","Espaces calmes","Espaces très fréquentés","Un lieu qui a changé"]}
 ];
+const doorVisuals=[
+ {theme:"sound",symbol:"〰",realm:"LA MER DES RÉSONANCES",hint:"Écoute les vagues invisibles du quotidien."},
+ {theme:"scent",symbol:"✿",realm:"LE JARDIN DES ESSENCES",hint:"Les parfums racontent parfois le passage du monde."},
+ {theme:"ritual",symbol:"◉",realm:"LE TEMPLE DES RITUELS",hint:"Les habitudes dessinent les cercles de nos journées."},
+ {theme:"motion",symbol:"✧",realm:"L'ATELIER DES GESTES",hint:"Chaque mouvement laisse une trace, chaque objet une histoire."},
+ {theme:"encounter",symbol:"❋",realm:"LA PLACE DES RENCONTRES",hint:"Des chemins se croisent, des présences se répondent."},
+ {theme:"voice",symbol:"❝",realm:"LA GALERIE DES VOIX",hint:"Entre les paroles et les silences, écoute ce qui demeure."},
+ {theme:"vision",symbol:"◇",realm:"L'OBSERVATOIRE DES IMAGES",hint:"Les regards traversent mille fenêtres lumineuses."},
+ {theme:"path",symbol:"➶",realm:"LES SENTIERS DU MOUVEMENT",hint:"Le monde avance par détours, départs et retrouvailles."},
+ {theme:"heart",symbol:"♡",realm:"LA CHAMBRE DES ÉMOTIONS",hint:"Accueille les nuances de ton propre paysage intérieur."},
+ {theme:"time",symbol:"⌛",realm:"L'HORLOGE DES SAISONS",hint:"Le temps ne marche pas toujours à la même cadence."},
+ {theme:"nature",symbol:"❧",realm:"LE SANCTUAIRE DU VIVANT",hint:"Observe le décor vivant qui abrite chaque journée."}
+];
 let currentDoor=0;
 const observations={};
 function beginJourney(){document.getElementById("guardianIntro").style.display="none";document.getElementById("doorPanel").style.display="block";currentDoor=0;renderDoor();}
 function renderDoor(){
- const d=doors[currentDoor];document.getElementById("doorNumber").textContent="PORTE "+(currentDoor+1)+" SUR XI";
+ const d=doors[currentDoor],v=doorVisuals[currentDoor],panel=document.getElementById("doorPanel");
+ panel.dataset.theme=v.theme;panel.dataset.symbol=v.symbol;
+ document.getElementById("lab").dataset.realm=v.theme;
+ let sigil=document.getElementById("doorSigil");
+ if(!sigil){sigil=document.createElement("div");sigil.id="doorSigil";panel.insertBefore(sigil,panel.firstChild);}
+ sigil.innerHTML='<span class="sigil-symbol"></span><span class="sigil-realm"></span><span class="sigil-hint"></span>';
+ sigil.querySelector(".sigil-symbol").textContent=v.symbol;
+ sigil.querySelector(".sigil-realm").textContent=v.realm;
+ sigil.querySelector(".sigil-hint").textContent=v.hint;
+ document.getElementById("doorNumber").textContent="PORTE "+(currentDoor+1)+" SUR XI";
  document.getElementById("doorTitle").textContent=d.title;document.getElementById("doorPrompt").textContent=d.prompt;
  const host=document.getElementById("doorChoices");host.innerHTML="";
  d.items.forEach((item,i)=>{const label=document.createElement("label");const cb=document.createElement("input");cb.type="checkbox";cb.checked=(observations[currentDoor]||[]).includes(i);cb.addEventListener("change",()=>{if(!observations[currentDoor])observations[currentDoor]=[];if(cb.checked&&!observations[currentDoor].includes(i))observations[currentDoor].push(i);if(!cb.checked)observations[currentDoor]=observations[currentDoor].filter(x=>x!==i);});const span=document.createElement("span");span.textContent=item;label.append(cb,span);host.appendChild(label);});
