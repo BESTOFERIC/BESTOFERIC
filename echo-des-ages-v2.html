@@ -412,59 +412,114 @@ function openFinalDoor(){document.getElementById("guardianIntro").style.display=
 function revealSynthesis(){
  const selected=doors.map((d,i)=>(observations[i]||[]).map(k=>d.items[k])).flat();
  const total=selected.length;
- const present=doors.map((d,i)=>({title:d.title,count:(observations[i]||[]).length})).filter(x=>x.count);
+ const present=doors.map((d,i)=>({title:d.title,count:(observations[i]||[]).length,items:(observations[i]||[]).map(k=>d.items[k])})).filter(x=>x.count);
  const answer=document.getElementById("finalText");
  if(!total){
-  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\\n\\n« Voyageur, aucune empreinte n'a encore été déposée dans le cristal. Je ne fabriquerai pas de présage là où rien ne m'a été confié. Le silence aussi a sa place dans les anciens livres. Reviens lorsque tu souhaiteras partager quelques fragments de ton quotidien. »";
+  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\n\n« Voyageur, aucune empreinte n'a encore été déposée dans le cristal. Je ne fabriquerai pas de présage là où rien ne m'a été confié. Le silence aussi a sa place dans les anciens livres. Reviens lorsque tu souhaiteras partager quelques fragments de ton quotidien. »";
   return;
  }
- // Les cases sont des indices : elles orientent une lecture, elles ne sont jamais récitées.
+ // Les observations servent de matière première : le Gardien les croise et compose 24 mesures.
  const patterns=[
-  {name:"L'ÉCHO DE LA SÉRÉNITÉ",keys:/silence|calme|apaisement|sourire|aide|nature|fleurs|verts|paysage|écoute|lumière naturelle/i,
-   opening:"Il semble que ton royaume cherche un point d'équilibre. Même lorsque le monde s'agite, une part de calme demeure accessible. Elle n'a pas besoin de faire du bruit pour être précieuse.",
-   counsel:"Protège les instants qui te rendent plus léger. La paix ne demande pas que tout soit parfait ; elle demande parfois simplement qu'on lui fasse une petite place.",
-   warning:"Ne confonds pas tranquillité et retrait : garde un lien avec ce qui te fait du bien."},
-  {name:"L'ÉCHO DE LA VIGILANCE",keys:/stress|tension|dispute|sirène|klaxon|bruit|nuit|fatigue|pollution|urgence|inquiétant|bondé|agitation|orage|travaux/i,
-   opening:"Le cristal laisse entendre un royaume qui pourrait avoir besoin de souffler. Quand les sollicitations se multiplient, on peut finir par rester en alerte même lorsque le danger n'est pas là.",
-   counsel:"Ne laisse pas chaque bruit devenir un présage. Distingue ce qui réclame réellement ton attention de ce qui ne fait que passer. Tu as le droit de ralentir et de chercher un endroit où reprendre ton souffle.",
-   warning:"Si cette impression de tension s'installe, ne la porte pas seul : parle-en à une personne de confiance et cherche des moments de repos."},
-  {name:"L'ÉCHO DU RENOUVEAU",keys:/changement|changé|saison|curiosité|surprise|nouveau|découverte|nature|animaux|mouvement|déplacement|paysage/i,
-   opening:"Une porte semble frémir dans ton royaume. Quelque chose invite à regarder autrement, à sortir d'un ancien mouvement ou à accueillir une possibilité nouvelle.",
-   counsel:"Nul besoin de bouleverser toute ta route. Choisis un petit pas, une habitude à faire évoluer, une curiosité à suivre. Les grands passages commencent souvent par un geste discret.",
-   warning:"Accueille le changement sans te précipiter. Toute porte entrouverte n'exige pas qu'on la franchisse immédiatement."},
-  {name:"L'ÉCHO DE LA PATIENCE",keys:/attendre|attente|queue|répét|habitude|régulier|heure|trajet|retour|semaine|week-end|stationnement|embouteillage|retard/i,
-   opening:"Les aiguilles du temps semblent occuper une place particulière dans ce voyage. Certains rythmes reviennent, certaines étapes demandent leur durée, et tout ne peut pas être accéléré.",
-   counsel:"Ne dépense pas toute ton énergie à vouloir devancer le temps. Sépare ce qui dépend de toi de ce qui doit mûrir. Avance à ton rythme : la constance vaut parfois mieux que la précipitation.",
-   warning:"Prendre patience ne signifie pas tout subir. Si une situation peut être améliorée, autorise-toi à agir, même modestement."},
-  {name:"L'ÉCHO DE LA LUMIÈRE",keys:/joie|amusement|rire|plaisanterie|sourire|salutation|aide|fleurs|soleil|lumière|curiosité|calme/i,
-   opening:"Une clarté traverse les pages du grimoire. Elle rappelle que le quotidien ne se compose pas seulement d'obstacles : il contient aussi des rencontres, des découvertes et des raisons discrètes de reprendre confiance.",
-   counsel:"Ne laisse pas les petites joies passer sans les accueillir. Garde près de toi ce qui nourrit ton élan, même si cela paraît minuscule aux yeux du monde.",
-   warning:"La lumière n'efface pas les difficultés ; elle aide à ne pas leur laisser toute la place."}
+  {name:"L'ÉCHO DE LA SÉRÉNITÉ",keys:/silence|calme|apaisement|sourire|aide|nature|fleurs|verts|paysage|écoute|lumière naturelle|joie|rire/i,
+   images:["Une clairière demeure au milieu des bruits du monde.","Même les jours chargés gardent parfois une fenêtre ouverte sur le calme.","La douceur n'élève pas la voix ; pourtant, elle sait se faire entendre.","Il existe des refuges minuscules que le regard pressé oublie.","La paix n'est pas l'absence de mouvement, mais un espace où respirer.","Une rencontre simple peut éclairer une journée entière."]},
+  {name:"L'ÉCHO DE LA VIGILANCE",keys:/stress|tension|dispute|sirène|klaxon|bruit|nuit|fatigue|pollution|urgence|inquiétant|bondé|agitation|orage|travaux|écrans|notifications/i,
+   images:["Lorsque les signaux se multiplient, l'esprit réclame une halte.","Tout ce qui fait du bruit ne mérite pas de prendre toute la place.","La vigilance est une lanterne ; elle ne doit pas devenir une chaîne.","Le monde peut solliciter nos forces sans nous demander la permission.","Il est sage de distinguer l'alerte véritable du simple tumulte.","Même le veilleur le plus attentif doit parfois déposer sa lampe."]},
+  {name:"L'ÉCHO DU RENOUVEAU",keys:/changement|changé|saison|curiosité|surprise|nouveau|découverte|nature|animaux|mouvement|déplacement|paysage|vélo/i,
+   images:["Une porte frémit là où l'habitude croyait avoir tout rangé.","Le changement commence souvent par une question nouvelle.","Un détour peut révéler un paysage que la ligne droite cachait.","La curiosité est une graine : elle n'exige qu'un peu de lumière.","Rien n'oblige à tout recommencer pour prendre un nouvel élan.","Le renouveau avance parfois à pas si légers qu'on le remarque tard."]},
+  {name:"L'ÉCHO DE LA PATIENCE",keys:/attendre|attente|queue|répét|habitude|régulier|heure|trajet|retour|semaine|week-end|stationnement|embouteillage|retard|matin|midi|nocturne/i,
+   images:["Les aiguilles avancent même lorsque l'attente semble immobile.","Tout rythme n'est pas une course ; certains demandent d'être apprivoisés.","La répétition peut fatiguer, mais elle peut aussi donner un repère.","Ce qui dépend de toi mérite ton attention ; le reste demande parfois du temps.","La patience n'est pas l'abandon : c'est choisir le bon moment pour agir.","Un pas posé vaut mieux qu'une course qui épuise."]},
+  {name:"L'ÉCHO DE LA LUMIÈRE",keys:/joie|amusement|rire|plaisanterie|sourire|salutation|aide|fleurs|soleil|lumière|curiosité|calme|paysage|animaux/i,
+   images:["Une lueur traverse les pages que le quotidien croyait ordinaires.","Les petites joies sont des étoiles ; leur taille ne mesure pas leur éclat.","La confiance revient parfois par une porte que l'on n'attendait plus.","Un geste généreux peut peser plus lourd qu'un long discours.","La lumière ne nie pas l'ombre ; elle empêche seulement l'ombre de tout gouverner.","Garde une place pour ce qui te donne envie d'avancer."]}
  ];
- const scores=patterns.map(p=>({p,score:selected.reduce((n,item)=>n+(p.keys.test(item)?1:0),0)}));
- let ranked=scores.slice().sort((a,b)=>b.score-a.score);
- // Si les mots cochés ne favorisent aucun écho, le profil global du parcours sert de boussole.
+ const scores=patterns.map(p=>({p,score:selected.reduce((n,item)=>n+(p.keys.test(item)?1:0),0)})).sort((a,b)=>b.score-a.score);
+ let ranked=scores;
  if(ranked[0].score===0){
   const breadth=present.length;
   const fallback=breadth>=7?2:(present.some(x=>x.title.includes("TEMPS"))?3:0);
-  ranked=[scores[fallback],...scores.filter((x,i)=>i!==fallback)];
+  ranked=[scores.find(x=>x.p===patterns[fallback]),...scores.filter(x=>x.p!==patterns[fallback])];
  }
  const primary=ranked[0].p;
- const secondary=ranked[1].score>0&&ranked[1].score>=ranked[0].score*.55?ranked[1].p:null;
+ const secondary=ranked[1]&&ranked[1].score>0&&ranked[1].score>=ranked[0].score*.5?ranked[1].p:null;
  const breadth=present.length;
- let reflection="";
- if(breadth>=8) reflection="Ton regard a parcouru de nombreux royaumes. Cela évoque un quotidien riche en sollicitations et en nuances. Il peut être utile de ne pas tout traiter à la fois : laisse chaque chose retrouver sa juste importance.";
- else if(breadth>=4) reflection="Plusieurs dimensions du quotidien se répondent dans ce voyage. Prends un peu de recul avant de leur donner un sens : parfois, ce qui semble lié ne l'est pas forcément, et cette prudence est déjà une forme de sagesse.";
- else reflection="Le tableau reste concentré sur quelques domaines. Ce n'est pas un manque : c'est une fenêtre particulière sur cette période de ton quotidien. D'autres paysages pourront apparaître lors d'un prochain voyage.";
- let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\\n\\n";
- out+="« Approche, voyageur… Le cristal a reçu tes empreintes. Je ne vais pas te réciter ce que tu sais déjà. Je vais chercher le sens possible de leur rencontre. »\\n\\n";
- out+="✧ "+primary.name+" ✧\\n\\n"+primary.opening+"\\n\\n";
- out+=reflection+"\\n\\n";
- if(secondary) out+="Un second murmure accompagne cette lecture : "+secondary.name.toLowerCase()+". Il rappelle qu'une même période peut porter plusieurs couleurs, et qu'aucune ne résume à elle seule toute une existence.\\n\\n";
- out+="✧ LE CONSEIL DU GARDIEN ✧\\n\\n"+primary.counsel+"\\n\\n";
- out+=primary.warning+"\\n\\n";
- out+="« Les signes ne commandent pas le destin. Ils nous invitent à regarder le chemin avec un peu plus de sagesse. »\\n\\n";
- out+="Cette parole est une réflexion poétique construite à partir des observations choisies. Elle n'est ni une prédiction, ni un diagnostic, ni une vérité cachée sur toi. Garde ce qui te parle ; laisse le reste s'envoler.";
+ const allItems=present.flatMap(x=>x.items);
+ const has=(re)=>allItems.some(x=>re.test(x));
+ const contextLines=[];
+ if(breadth>=8) contextLines.push("Tes observations traversent de nombreux royaumes : ton quotidien semble riche en sollicitations et en contrastes.","Quand plusieurs paysages se répondent, la sagesse consiste aussi à ne pas tout porter en même temps.");
+ else if(breadth>=4) contextLines.push("Plusieurs dimensions du quotidien se croisent dans ton carnet de voyage.","Avant de relier tous les événements, laisse à chacun sa juste place : une coïncidence n'est pas toujours un lien.");
+ else contextLines.push("Ton regard s'est posé sur quelques domaines précis ; cette fenêtre partielle mérite déjà d'être écoutée.","D'autres paysages apparaîtront peut-être un autre jour. Il n'est pas nécessaire de tout observer à la fois.");
+ if(has(/nuit|nocturne|sommeil|fatigue/)) contextLines.push("Accorde une attention particulière au repos : même les esprits curieux ont besoin d'une nuit paisible.");
+ if(has(/personne qui aide|sourire|salutation|rire|conversation/)) contextLines.push("Les liens humains, même brefs, peuvent remettre un peu de chaleur dans le fil des journées.");
+ if(has(/écrans|téléphone|notifications|vidéos|réseaux/)) contextLines.push("N'oublie pas que ton attention est une ressource précieuse : tu peux choisir à quoi tu l'offres.");
+ if(has(/attendre|queue|embouteillage|stationnement|heure/)) contextLines.push("Tout ne dépend pas de ta volonté ni de ta vitesse ; préserve ton énergie pour ce que tu peux réellement changer.");
+ if(has(/chaleur|froid|pluie|vent|orage|air chargé/)) contextLines.push("Le décor extérieur influence parfois le rythme intérieur : écoute tes besoins concrets avant de poursuivre ta route.");
+ const shuffled=(arr)=>arr.slice().sort(()=>Math.random()-.5);
+ const pick=(arr,n)=>shuffled(arr).slice(0,n);
+ const opening=pick([
+  "Approche, voyageur. Le cristal a recueilli les traces de ton passage.",
+  "Viens près de la lumière. Les onze portes ont murmuré chacune à leur manière.",
+  "Le grimoire s'ouvre enfin. Tes observations ne sont pas un verdict, mais une matière à réflexion.",
+  "Voyageur, le temps a déposé quelques signes sur ces pages. Écoutons-les sans leur obéir."
+ ],1)[0];
+ const insight=pick(primary.images,3);
+ const reflection=pick(contextLines,Math.min(3,contextLines.length));
+ const counsel=pick([
+  "Choisis une chose simple que tu peux améliorer aujourd'hui, et commence par elle.",
+  "Prends le temps de distinguer ce qui te nourrit de ce qui te disperse.",
+  "Garde ton discernement : accueille les faits, mais ne laisse pas les suppositions écrire ton histoire.",
+  "Avance sans te brusquer. Un chemin durable se construit aussi avec des pauses.",
+  "Parle avec une personne de confiance si une préoccupation devient trop lourde à porter."
+ ],1)[0];
+ const warning=pick([
+  "Ne transforme pas chaque détail en présage : certaines choses ne sont que de passage.",
+  "Reste attentif sans te laisser gouverner par l'inquiétude ; le recul est aussi une force.",
+  "Ne confonds pas patience et résignation : tu peux agir lorsque quelque chose doit changer.",
+  "Ne cherche pas une explication unique à tout ce que tu observes ; le réel garde toujours plusieurs nuances."
+ ],1)[0];
+ const ending=pick([
+  "Les signes n'écrivent pas le destin ; ils invitent à mieux regarder le chemin.",
+  "La sagesse ne consiste pas à tout comprendre, mais à choisir avec calme ce qui mérite notre attention.",
+  "Que ta lucidité soit une lanterne, jamais un poids. La route reste ouverte.",
+  "Observe sans te condamner, avance sans te perdre, et laisse au temps sa part de mystère."
+ ],1)[0];
+ const measures=[
+  opening,
+  "J'ai entendu le bruit des jours, mais je n'y cherche aucune prophétie.",
+  insight[0],
+  contextLines[0],
+  insight[1],
+  "Les onze portes ne racontent pas une vérité absolue ; elles offrent plusieurs angles de regard.",
+  insight[2],
+  "Voici l'écho qui domine aujourd'hui : "+primary.name+".",
+  "Dans ce royaume, les apparences demandent du discernement.",
+  contextLines[1]||"Chaque observation mérite d'être replacée dans son contexte.",
+  secondary?"Un second murmure se fait entendre : "+secondary.name+".":"Une seule voix se détache aujourd'hui, sans prétendre couvrir toutes les autres.",
+  "Deux couleurs peuvent cohabiter dans une même journée, sans se contredire.",
+  reflection[0]||"Le quotidien révèle ses nuances à qui sait prendre du recul.",
+  reflection[1]||"Ne tire pas de conclusion hâtive : laisse les faits respirer.",
+  reflection[2]||"Ce que tu observes aujourd'hui n'est qu'un chapitre, jamais le livre entier.",
+  "Le cristal ne juge pas le voyageur ; il lui tend un miroir de réflexion.",
+  "✧ LE CONSEIL DU GARDIEN ✧",
+  counsel,
+  "Commence modestement : les changements durables n'ont pas besoin de fracas.",
+  "Accorde-toi le droit de ralentir, de demander conseil ou de changer de direction.",
+  "✧ LA GARDE DU SAGE ✧",
+  warning,
+  "Garde ce qui t'aide à avancer et laisse tomber ce qui ne t'appartient pas.",
+  ending
+ ];
+ const sections=["I · LES SIGNES","II · LA SAGESSE","III · LE CHEMIN"];
+ let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\n";
+ out+="24 MESURES · UNE LECTURE DES ONZE PORTES\n\n";
+ for(let s=0;s<3;s++){
+  out+=sections[s]+"\n";
+  for(let i=0;i<8;i++){
+   const n=s*8+i+1;
+   out+=String(n).padStart(2,"0")+" · "+measures[n-1]+"\n";
+  }
+  out+="\n";
+ }
+ out+="« "+ending+" »\n\n";
+ out+="Cette lecture est une création poétique construite à partir des observations choisies. Elle n'est ni une prédiction, ni un diagnostic, ni une vérité cachée sur toi. Garde ce qui résonne ; laisse le reste s'envoler.";
  answer.textContent=out;
 }
 function restartJourney(){for(const k of Object.keys(observations))delete observations[k];currentDoor=0;document.getElementById("finalPanel").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("guardianIntro").style.display="block";document.getElementById("doorPanel").style.display="none";document.querySelector("#guardianIntro h3").textContent="RENCONTRE AVEC LE GARDIEN DU TEMPS";document.getElementById("guardianSpeech").textContent="Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. À la fin, la douzième porte révélera une lecture de tes observations.";const btn=document.querySelector("#guardianIntro button");btn.textContent="COMMENCER LE PARCOURS";btn.onclick=beginJourney;}
