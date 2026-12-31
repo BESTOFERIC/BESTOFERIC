@@ -440,7 +440,7 @@ function generateAnswer(){
  if(sound&&routine)lines.push("Le bruit et les habitudes apparaissent ensemble dans tes choix : une piste de réflexion serait de distinguer ce que tu remarques encore de ce que tu as appris à laisser en arrière-plan.");
  lines.push("Question du Gardien : parmi ces éléments, lequel influence réellement ta journée, et lequel est simplement devenu une présence familière ?");
  lines.push("Cette synthèse est une lecture de tes cases cochées, pas un diagnostic ni une vérité générale. Tu peux modifier tes choix et relire le livre XII.");
- answer.textContent=lines.join("\\n\\n");
+ answer.textContent=lines.join("\n\n");
 }
 function resetObservations(){
  selected.clear();
