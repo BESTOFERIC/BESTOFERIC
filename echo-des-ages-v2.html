@@ -251,7 +251,26 @@ footer{position:relative;text-align:center;padding:22px;color:#8292a7;font-size:
  .door{width:115px;height:160px}
  .floor{height:160px}
 }
-</style>
+
+/* LABORATOIRE INTERACTIF DES 11 MEMOIRES */
+#orbs{margin:28px auto 18px}
+.orb{font-size:12px;letter-spacing:1px;padding:8px}
+.orb.active{border-color:#f5d58b;box-shadow:0 0 35px #e4bd69, inset 0 0 25px #fff7}
+#lensNote{max-width:760px;margin:12px auto 26px;padding:14px 18px;border-left:2px solid var(--gold);background:#101b2c;color:#cbd9e8;line-height:1.6}
+#booksLab{max-width:980px;margin:28px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;text-align:left}
+.memoryBook{border:1px solid #806b46;background:linear-gradient(145deg,#17263a,#0b1220);padding:16px;border-radius:8px;box-shadow:0 8px 24px #0006}
+.memoryBook h3{margin:0 0 8px;color:#e5c477;font-size:16px;letter-spacing:1px}
+.memoryBook p{margin:0 0 12px;color:#aabbd0;font-size:13px;line-height:1.5}
+.memoryBook label{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-top:1px solid #ffffff12;color:#e0e9f4;font:13px Arial,sans-serif;cursor:pointer}
+.memoryBook input{accent-color:#d8b46b;margin-top:2px;min-width:16px;min-height:16px}
+#progress{max-width:980px;margin:18px auto;color:#a9bfd5;font:12px Arial,sans-serif;letter-spacing:1px}
+#bookXII{max-width:850px;margin:32px auto;padding:24px;border:1px solid #d8b46b;background:radial-gradient(ellipse at top,#263e58,#101827 72%);box-shadow:0 0 35px #d8b46b22;text-align:left}
+#bookXII h3{text-align:center;color:#e8c879;letter-spacing:3px;font-weight:normal}
+#bookXII p{line-height:1.8}
+#answerText{white-space:pre-line;color:#e3edf7}
+#resetObservations{background:transparent;color:#9eb4ca;border:1px solid #53677d;padding:9px 14px;margin:8px}
+@media(max-width:600px){#booksLab{grid-template-columns:1fr}.memoryBook{padding:14px}#bookXII{padding:17px}}
+\n</style>
 </head>
 <body>
 <div id="world">
@@ -295,13 +314,21 @@ footer{position:relative;text-align:center;padding:22px;color:#8292a7;font-size:
  <div id="crystal"></div>
  <p>LE CRISTAL CENTRAL · NOYAU DES MÉMOIRES</p>
  <div id="orbs">
-  <button class="orb" onclick="showMessage('Statistiques','Les fréquences, les traces et les récurrences de la mémoire.')">STATISTIQUES</button>
-  <button class="orb" onclick="showMessage('Les méthodes','Les chemins et les principes transmis par les anciens.')">MÉTHODES</button>
-  <button class="orb" onclick="showMessage('Les signaux','Les indices qui attirent notre attention.')">SIGNAUX</button>
-  <button class="orb" onclick="showMessage('Les profils','Les visages et les caractères des mémoires.')">PROFILS</button>
-  <button class="orb" onclick="showMessage('Les performances','Les traces laissées par les événements.')">PERFORMANCES</button>
-  <button class="orb" onclick="showMessage('Le calendrier','Le temps, ses cycles et ses passages.')">CALENDRIER</button>
-  <button class="orb" onclick="showMessage('Les formules','Les différentes manières de lire les signes.')">FORMULES</button>
+  <button class="orb active" onclick="setLens(this,'STATISTIQUES')">STATISTIQUES</button>
+  <button class="orb" onclick="setLens(this,'MÉTHODES')">MÉTHODES</button>
+  <button class="orb" onclick="setLens(this,'SIGNAUX')">SIGNAUX</button>
+  <button class="orb" onclick="setLens(this,'PROFILS')">PROFILS</button>
+  <button class="orb" onclick="setLens(this,'PERFORMANCES')">PERFORMANCES</button>
+  <button class="orb" onclick="setLens(this,'CALENDRIER')">CALENDRIER</button>
+  <button class="orb" onclick="setLens(this,'FORMULES')">FORMULES</button>
+ </div>
+ <div id="lensNote">Choisis les éléments que tu rencontres dans ta vie quotidienne. Le laboratoire reliera tes observations.</div>
+ <div id="progress">0 OBSERVATION SÉLECTIONNÉE · 11 LIVRES À EXPLORER</div>
+ <div id="booksLab"></div>
+ <div id="bookXII">
+  <h3>LIVRE XII · LA RÉPONSE</h3>
+  <p id="answerText">Le douzième livre attend tes observations. Coche quelques éléments dans les onze livres : il composera ensuite une réflexion à partir de tes choix.</p>
+  <div style="text-align:center"><button class="action" onclick="generateAnswer()">RÉVÉLER LA SYNTHÈSE</button><button id="resetObservations" onclick="resetObservations()">EFFACER MES CHOIX</button></div>
  </div>
  <div id="message">Le laboratoire attend ton exploration.</div>
  <button class="action" onclick="leaveLab()">RETOURNER À LA BIBLIOTHÈQUE</button>
@@ -333,9 +360,95 @@ names.forEach((name,i)=>{
  b.dataset.n=String(i+1).padStart(2,"0");
  b.title=name;
  b.onclick=()=>showMessage(name,
- "Livre numéro "+(i+1)+". Une mémoire attend encore d'être révélée. Le Gardien du Temps en conserve le secret.");
+ "Livre numéro "+(i+1)+". Dans le laboratoire, retrouve son espace d'observation et coche les éléments de ton quotidien.");
  shelf.appendChild(b);
 });
+const memoryData=[
+ {title:"I · LES BRUITS",desc:"Les sons qui remplissent nos journées.",items:["Moteurs et circulation","Klaxons et sirènes","Trains, bus et transports","Travaux et machines","Télévision ou radio en fond","Voix, voisins et conversations","Notifications et sonneries","Bruits répétitifs la nuit"]},
+ {title:"II · LES ODEURS",desc:"Les odeurs familières ou inhabituelles.",items:["Cuisine et repas","Parfums et produits ménagers","Pollution et gaz d'échappement","Humidité ou renfermé","Fleurs, arbres et nature","Odeurs dans les transports","Odeurs inhabituelles dans un lieu"]},
+ {title:"III · LES HABITUDES",desc:"Les gestes que l'on répète presque automatiquement.",items:["Regarder le téléphone au réveil","Boire un café ou une boisson habituelle","Consulter les réseaux sociaux","Suivre un trajet régulier","Manger à heures fixes","Regarder les informations","Se coucher à une heure habituelle"]},
+ {title:"IV · LES GESTES",desc:"Les petits gestes qui composent une journée.",items:["Attendre ou faire la queue","Regarder l'heure","Ouvrir et fermer une porte","Marcher vite ou lentement","Ranger ou nettoyer","Faire plusieurs choses à la fois","Répéter un geste sans y penser"]},
+ {title:"V · LES COMPORTEMENTS",desc:"Les attitudes observées autour de soi, sans juger les personnes.",items:["Impatience dans une file ou la circulation","Entraide spontanée","Indifférence à ce qui se passe autour","Politesse et salutations","Agitation ou précipitation","Attention portée aux autres","Conflits ou tensions visibles"]},
+ {title:"VI · LES PAROLES",desc:"La place des mots, des conversations et du silence.",items:["Conversations dans les lieux publics","Discussions au téléphone","Voix fortes ou disputes","Répétition des mêmes sujets","Rumeurs ou informations non vérifiées","Moments de silence","Écoute attentive entre personnes"]},
+ {title:"VII · LES IMAGES",desc:"Ce qui sollicite notre regard.",items:["Écrans allumés autour de soi","Publicités et affiches","Actualités en continu","Vidéos courtes et défilement","Panneaux et signalisations","Images de violence ou d'urgence","Paysages et scènes de nature"]},
+ {title:"VIII · LES DÉPLACEMENTS",desc:"Les mouvements dans les rues et les espaces partagés.",items:["Embouteillages","Transports en commun bondés","Attente à un arrêt ou une gare","Personnes pressées","Vélos et trottinettes","Stationnement et recherche de place","Rues calmes ou désertes"]},
+ {title:"IX · LES ÉMOTIONS",desc:"Les ressentis que l'on peut identifier chez soi.",items:["Stress ou tension","Joie ou amusement","Ennui ou lassitude","Surprise","Impatience","Apaisement","Fatigue mentale","Curiosité"]},
+ {title:"X · LE TEMPS",desc:"Les rythmes qui organisent la journée et la semaine.",items:["Bruits du matin","Agitation de midi","Retour du travail en fin de journée","Silence ou activité nocturne","Répétition d'un phénomène à la même heure","Différence entre semaine et week-end","Changement lié aux saisons"]},
+ {title:"XI · L'ENVIRONNEMENT",desc:"Le cadre dans lequel nous vivons.",items:["Chaleur ou froid","Pluie, vent ou orage","Lumière naturelle ou artificielle","Espaces verts et animaux","Air chargé ou poussiéreux","Travaux dans le quartier","Espaces calmes","Espaces très fréquentés"]}
+];
+const lensDescriptions={
+ "STATISTIQUES":"Observer les éléments qui reviennent le plus souvent. Le nombre de cases cochées indique uniquement tes observations, pas une mesure scientifique de ton environnement.",
+ "MÉTHODES":"Avancer livre après livre : observer, cocher, comparer, puis prendre du recul. Une observation isolée ne suffit pas à tirer une conclusion.",
+ "SIGNAUX":"Repérer les éléments inhabituels, répétitifs ou particulièrement présents dans ton quotidien.",
+ "PROFILS":"Décrire des situations et des comportements sans coller d'étiquette aux personnes. On observe des faits, pas la valeur des individus.",
+ "PERFORMANCES":"Explorer ce qui sollicite ton attention, ce qui l'interrompt et ce qui te permet de retrouver du calme.",
+ "CALENDRIER":"Comparer les moments de la journée, les jours de semaine et les saisons pour repérer les rythmes.",
+ "FORMULES":"Relier plusieurs observations pour construire une réflexion nuancée, sans prétendre expliquer toute une situation."
+};
+const selected=new Set();
+function buildMemoryBooks(){
+ const host=document.getElementById("booksLab");
+ memoryData.forEach((book,index)=>{
+  const card=document.createElement("article");
+  card.className="memoryBook";
+  const heading=document.createElement("h3");heading.textContent=book.title;card.appendChild(heading);
+  const desc=document.createElement("p");desc.textContent=book.desc;card.appendChild(desc);
+  book.items.forEach((item,j)=>{
+   const key=index+"-"+j;
+   const label=document.createElement("label");
+   const check=document.createElement("input");check.type="checkbox";check.checked=selected.has(key);
+   check.addEventListener("change",()=>{
+    if(check.checked)selected.add(key);else selected.delete(key);
+    updateProgress();
+   });
+   const span=document.createElement("span");span.textContent=item;
+   label.append(check,span);card.appendChild(label);
+  });
+  host.appendChild(card);
+ });
+}
+function updateProgress(){
+ const count=selected.size;
+ document.getElementById("progress").textContent=count+" OBSERVATION"+(count>1?"S":"")+" SÉLECTIONNÉ"+(count>1?"S":"")+" · "+memoryData.length+" LIVRES À EXPLORER";
+}
+function setLens(button,name){
+ document.querySelectorAll(".orb").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ document.getElementById("lensNote").textContent=lensDescriptions[name]+" Observations sélectionnées : "+selected.size+".";
+}
+function generateAnswer(){
+ const count=selected.size;
+ const answer=document.getElementById("answerText");
+ if(!count){
+  answer.textContent="Le livre XII n'a pas encore de matière à interpréter. Ouvre les onze livres et coche les éléments que tu rencontres réellement. La réflexion apparaîtra à partir de tes observations.";
+  return;
+ }
+ const byBook=memoryData.map((book,i)=>({title:book.title,items:book.items.filter((item,j)=>selected.has(i+"-"+j))})).filter(x=>x.items.length);
+ const dominant=byBook.slice().sort((a,b)=>b.items.length-a.items.length)[0];
+ const domains=byBook.map(x=>x.title.replace(/^[IVX]+ · /,"").toLowerCase()).join(", ");
+ const lines=[];
+ lines.push("Tu as sélectionné "+count+" observation"+(count>1?"s":"")+" dans "+byBook.length+" livre"+(byBook.length>1?"s":"")+".");
+ lines.push("Les domaines présents dans ton relevé sont : "+domains+".");
+ lines.push("Le domaine le plus représenté est "+dominant.title.replace(/^[IVX]+ · /,"").toLowerCase()+", avec "+dominant.items.length+" élément"+(dominant.items.length>1?"s":"")+" coché"+(dominant.items.length>1?"s":"")+".");
+ if(byBook.length===1){
+  lines.push("Pour l'instant, tes observations se concentrent sur un seul domaine. Tu peux explorer d'autres livres pour élargir le regard.");
+ }else{
+  lines.push("Plusieurs dimensions de ton quotidien se croisent. Leur présence simultanée invite à regarder comment l'environnement, les habitudes et les rythmes peuvent se répondre.");
+ }
+ const sound=selected.has("0-0")||selected.has("0-1")||selected.has("0-2")||selected.has("0-3");
+ const routine=byBook.some(x=>x.title.startsWith("III")||x.title.startsWith("IV")||x.title.startsWith("X"));
+ if(sound&&routine)lines.push("Le bruit et les habitudes apparaissent ensemble dans tes choix : une piste de réflexion serait de distinguer ce que tu remarques encore de ce que tu as appris à laisser en arrière-plan.");
+ lines.push("Question du Gardien : parmi ces éléments, lequel influence réellement ta journée, et lequel est simplement devenu une présence familière ?");
+ lines.push("Cette synthèse est une lecture de tes cases cochées, pas un diagnostic ni une vérité générale. Tu peux modifier tes choix et relire le livre XII.");
+ answer.textContent=lines.join("\\n\\n");
+}
+function resetObservations(){
+ selected.clear();
+ document.querySelectorAll("#booksLab input[type=checkbox]").forEach(c=>c.checked=false);
+ updateProgress();
+ document.getElementById("answerText").textContent="Tes choix ont été effacés. Les onze livres sont de nouveau ouverts à l'exploration.";
+}
+buildMemoryBooks();
 function showMessage(title,text){
  document.getElementById("popTitle").textContent=title;
  document.getElementById("popText").textContent=text;
