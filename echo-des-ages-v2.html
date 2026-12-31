@@ -413,16 +413,27 @@ function revealSynthesis(){
  const total=Object.values(observations).reduce((n,a)=>n+a.length,0);
  const present=doors.map((d,i)=>({title:d.title,items:(observations[i]||[]).map(k=>d.items[k])})).filter(x=>x.items.length);
  let out="";
- if(!total){out="Tu as traversé les onze portes sans cocher d'observation. Le livre XII ne peut pas inventer ton quotidien. Recommence le parcours et sélectionne les éléments que tu as réellement rencontrés.";document.getElementById("finalText").textContent=out;return;}
+ if(!total){
+  out="Le grimoire demeure silencieux…\n\nVoyageur, tu as franchi les onze seuils, mais aucune trace n'a été déposée sur ses pages. Le Gardien ne peut tisser une vision à partir du néant. Reviens lorsque quelques fragments de ton quotidien auront trouvé leur place dans les cases de mémoire.\n\n« Même la magie la plus ancienne a besoin d'une étincelle pour révéler son chemin. »";
+  document.getElementById("finalText").textContent=out;return;
+ }
  const top=present.slice().sort((a,b)=>b.items.length-a.items.length)[0];
- out="TES OBSERVATIONS\nTu as relevé "+total+" élément"+(total>1?"s":"")+" dans "+present.length+" porte"+(present.length>1?"s":"")+" sur onze.\n\nLES DOMAINES QUI RESSORTENT\n"+present.map(x=>x.title+" : "+x.items.length+" observation(s) — "+x.items.join(", ")).join("\n")+"\n\nLECTURE DU GARDIEN\nLe domaine le plus représenté dans tes réponses est "+top.title.toLowerCase()+". Cela indique ce que tu as le plus coché au cours de cette exploration, pas nécessairement ce qui occupe le plus de place dans toute ta vie. ";
- if(present.length>=3)out+="Tes choix touchent plusieurs aspects du quotidien. Ils invitent à regarder les liens possibles entre l'environnement, les rencontres, les habitudes et les rythmes. ";
- else out+="Tes réponses se concentrent sur peu de domaines. Une prochaine exploration pourrait élargir le regard à d'autres aspects de ton quotidien. ";
+ const totalDomains=present.length;
+ out="✧ LE VOILE SE LÈVE… ✧\n\nApproche, voyageur. Les onze portes ont laissé leurs empreintes dans le cristal. J'ai recueilli "+total+" fragment"+(total>1?"s":"")+" de ton quotidien, venus de "+totalDomains+" royaume"+(totalDomains>1?"s":"")+" de mémoire. Rien n'a été ajouté : chaque éclat vient de ce que tu as toi-même choisi de déposer.\n\n✧ LES ÉCHOS DES ROYAUMES ✧\n";
+ out+=present.map(x=>"\n"+x.title+"\n"+x.items.length+" signe"+(x.items.length>1?"s":"")+" recueilli"+(x.items.length>1?"s":"")+" : "+x.items.join(", ")).join("\n");
+ out+="\n\n✧ LA LECTURE DU GARDIEN ✧\n";
+ out+="Parmi les royaumes traversés, "+top.title.toLowerCase()+" fait entendre l'écho le plus fort : c'est là que tes choix ont déposé le plus de signes. Ce n'est pas une prophétie sur ta vie, mais la lumière de ton regard au cours de ce voyage. ";
+ if(totalDomains>=7)out+="Tes fragments viennent de nombreux royaumes. Comme une constellation, ils dessinent un quotidien aux multiples facettes : sons, lieux, gestes et présences se répondent peut-être sans que l'on y prête toujours attention. ";
+ else if(totalDomains>=3)out+="Plusieurs royaumes se sont éveillés. Leurs échos se croisent et invitent à contempler les liens possibles entre tes habitudes, ton environnement et les instants qui jalonnent tes journées. ";
+ else out+="Quelques royaumes seulement ont ouvert leurs pages. Leur silence autour des autres domaines n'est pas une absence : simplement, ces portes n'ont pas encore reçu tes observations. ";
  const noise=(observations[0]||[]).length,habits=(observations[2]||[]).length,people=(observations[4]||[]).length,environment=(observations[10]||[]).length;
- if(noise&&habits)out+="Tu as coché à la fois des bruits et des habitudes : une question intéressante est de savoir comment les sons familiers accompagnent ou interrompent tes routines. ";
- if(people&&noise)out+="Les rencontres et les bruits apparaissent ensemble : observe si certains lieux ou moments concentrent à la fois davantage de passages et de sollicitations sonores. ";
- if(environment&&noise)out+="L'environnement et les sons sont tous deux présents : le cadre d'un lieu peut modifier l'ambiance sonore que tu remarques. ";
- out+="\n\nLA QUESTION DU GARDIEN\nParmi tout ce que tu as observé, qu'est-ce qui mérite davantage ton attention demain ? Qu'est-ce qui est devenu si habituel que tu ne le remarques presque plus ?\n\nCette synthèse est une réflexion descriptive fondée uniquement sur tes cases cochées. Elle ne constitue ni un diagnostic, ni une évaluation psychologique, ni une vérité générale.";
+ if(noise&&habits)out+="Les bruits et les habitudes apparaissent ensemble dans ton grimoire. Peut-être pourrais-tu observer si certains sons accompagnent tes rituels quotidiens… ou viennent parfois troubler leur cadence. ";
+ if(people&&noise)out+="Les rencontres et les bruits se côtoient dans tes notes. Certains lieux semblent-ils réunir davantage de passages, de voix et de mouvements ? Voilà une piste à observer, sans tirer de conclusion hâtive. ";
+ if(environment&&noise)out+="Le royaume de l'environnement répond à celui des sons. La lumière, la météo ou l'atmosphère d'un lieu peuvent changer la façon dont ses bruits sont perçus. ";
+ out+="\n\n✧ LE CONSEIL DU GARDIEN ✧\n";
+ out+="Demain, lorsque le monde reprendra son mouvement, choisis un seul de ces signes et observe-le avec douceur. Que révèle-t-il lorsqu'on lui accorde un instant de présence ? Et quel détail, si familier qu'il en est devenu invisible, attend encore d'être remarqué ?\n\n";
+ out+="« Les signes ne commandent pas le destin. Ils nous apprennent à regarder le chemin. »\n\n";
+ out+="Cette lecture est une interprétation poétique de tes seules cases cochées. Elle n'est ni une prédiction, ni un diagnostic, ni une vérité cachée sur toi. Le Gardien éclaire les traces ; c'est toi qui leur donnes leur sens.";
  document.getElementById("finalText").textContent=out;
 }
 function restartJourney(){for(const k of Object.keys(observations))delete observations[k];currentDoor=0;document.getElementById("finalPanel").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("guardianIntro").style.display="block";document.getElementById("doorPanel").style.display="none";document.querySelector("#guardianIntro h3").textContent="RENCONTRE AVEC LE GARDIEN DU TEMPS";document.getElementById("guardianSpeech").textContent="Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. À la fin, la douzième porte révélera une lecture de tes observations.";const btn=document.querySelector("#guardianIntro button");btn.textContent="COMMENCER LE PARCOURS";btn.onclick=beginJourney;}
