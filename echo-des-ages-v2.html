@@ -877,7 +877,74 @@ function revealSynthesis(){
   "Le monde offre des indices, jamais un verdict : garde ta liberté de choisir la suite.",
   "Ce que tu as observé aujourd'hui devient une matière à penser, non une limite à ton avenir."
  ];
- const domainLines=shuffle(present.flatMap(x=>pick(realmWisdom[x.index],2)));
+ const interpretItem=(item)=>{
+  const t=item.toLowerCase();
+  const variants=[
+   [/moteur|circulation|klaxon|sirène|train|bus|transport|travaux|machine|bruit|voix|notification|sonnerie|silence/.test(t),[
+    "Le choix de « "+item+" » place la question du bruit et de l'attention au premier plan : tout entendre n'oblige pas à tout accueillir.",
+    "Avec « "+item+" », le paysage sonore devient un élément concret du récit. Tu peux remarquer ce qui attire ton attention, puis choisir ce qui mérite de la garder.",
+    "« "+item+" » rappelle que l'environnement sonore change l'ambiance d'un lieu, sans suffire à expliquer tout ce qui s'y passe."
+   ]],
+   [/odeur|cuisine|parfum|pollution|gaz|humidité|fleur|arbre|nature/.test(t),[
+    "« "+item+" » donne une place aux sensations et à la mémoire des lieux ; une impression reste une impression, pas une preuve.",
+    "En remarquant « "+item+" », tu prêtes attention à ce que le décor laisse dans l'air. Le contexte compte autant que la sensation.",
+    "Le signe « "+item+" » invite à observer les lieux avec les sens, sans tirer de conclusion hâtive."
+   ]],
+   [/téléphone|café|boisson|réseaux|trajet régulier|repas|informations|coucher|vérifier/.test(t),[
+    "« "+item+" » appartient aux petits rituels qui structurent une journée. La question utile est de savoir lesquels te servent vraiment.",
+    "Ce repère, « "+item+" », montre comment les habitudes organisent le temps ; elles peuvent rester des appuis tout en évoluant.",
+    "Avec « "+item+" », le Gardien t'invite à distinguer le rituel choisi de l'automatisme que l'on pourrait ajuster."
+   ]],
+   [/attendre|heure|porte|marcher|ranger|nettoyer|plusieurs choses|objet|répéter un geste/.test(t),[
+    "« "+item+" » attire le regard sur les gestes ordinaires. Les remarquer peut rendre un peu plus de liberté au choix.",
+    "Ce geste — « "+item+" » — appartient à la mécanique du quotidien ; il n'a pas besoin de cacher un sens secret pour être intéressant.",
+    "Le détail « "+item+" » rappelle que les journées se construisent aussi par de petites actions répétées."
+   ]],
+   [/personne|sourires|salutations|conversation|groupe|échange/.test(t),[
+    "En observant « "+item+" », tu rencontres une scène humaine, mais tu ne connais pas toute l'histoire des personnes présentes.",
+    "« "+item+" » rappelle que la vie commune se compose de passages et d'interactions ; la bienveillance commence par ne pas supposer.",
+    "Cette observation, « "+item+" », mérite un regard ouvert : un comportement visible ne révèle jamais toute une personne."
+   ]],
+   [/discussion|téléphone|dispute|rire|plaisanterie|sujet|rumeur|silence|écoute/.test(t),[
+    "« "+item+" » fait entrer les échanges dans la lecture. Écouter avec discernement, c'est aussi laisser aux paroles leur contexte.",
+    "Le signe « "+item+" » rappelle qu'une parole entendue n'est qu'un fragment ; mieux vaut éviter d'en faire une certitude générale.",
+    "Avec « "+item+" », le Gardien distingue ce qui a été entendu de ce qu'on pourrait imaginer derrière les mots."
+   ]],
+   [/écran|publicité|affiche|actualité|vidéo|panneau|signalisation|image/.test(t),[
+    "« "+item+" » souligne la place des images dans l'attention. Tu peux choisir quand regarder et quand revenir au monde autour de toi.",
+    "Cette trace visuelle, « "+item+" », rappelle qu'une image sélectionne toujours une partie du réel, jamais sa totalité.",
+    "En notant « "+item+" », tu observes ce qui capte le regard ; garde aussi un espace pour ce qui ne passe pas par un écran."
+   ]],
+   [/embouteillage|bondé|arrêt|gare|courent|dépêchent|vélo|trottinette|stationnement|rue|foule/.test(t),[
+    "« "+item+" » donne à voir le mouvement collectif. Le rythme du monde n'a pas à devenir une obligation personnelle.",
+    "Le déplacement « "+item+" » évoque une question de cadence, d'attente et d'espace ; chacun avance avec ses propres contraintes.",
+    "Avec « "+item+" », le chemin prend une forme concrète : parfois fluide, parfois encombrée, toujours à replacer dans son contexte."
+   ]],
+   [/stress|tension|joie|amusement|ennui|lassitude|surprise|impatience|apaisement|fatigue|curiosité|calme/.test(t),[
+    "« "+item+" » décrit une nuance ressentie à cet instant. Elle mérite d'être accueillie sans devenir une étiquette définitive.",
+    "Cette ambiance, « "+item+" », peut évoluer. Le Gardien t'invite à lui faire une place sans lui confier tout le gouvernail.",
+    "En relevant « "+item+" », tu nommes une couleur du moment ; aucune émotion ne résume à elle seule une journée."
+   ]],
+   [/matin|midi|travail|fin de journée|nocturne|heure|semaine|week-end|saison|attente/.test(t),[
+    "« "+item+" » attire l'attention sur les rythmes. Une répétition peut être utile à remarquer sans devenir une règle absolue.",
+    "Le repère temporel « "+item+" » invite à comparer les moments avec souplesse, sans supposer que demain suivra le même scénario.",
+    "Avec « "+item+" », le temps vécu entre dans le récit : certaines périodes accélèrent, d'autres demandent de la patience."
+   ]],
+   [/chaleur|froid|pluie|vent|orage|lumière|espaces verts|animaux|air|poussière|quartier|espaces|lieu/.test(t),[
+    "« "+item+" » rappelle que le cadre matériel influence le confort et les possibilités d'une journée. Les besoins concrets restent de bons repères.",
+    "Cette observation, « "+item+" », replace le quotidien dans son environnement réel : les lieux comptent, sans tout déterminer.",
+    "En remarquant « "+item+" », tu portes attention au décor vivant et changeant qui accompagne les journées."
+   ]]
+  ];
+  const found=variants.find(x=>x[0]);
+  const pool=found?found[1]:[
+   "« "+item+" » devient un fragment de ton observation du jour ; il mérite d'être regardé dans son contexte.",
+   "Le détail « "+item+" » enrichit le tableau sans imposer une conclusion unique."
+  ];
+  return pick(pool)[0];
+ };
+ const itemLines=shuffle(selected.map(x=>interpretItem(x.item)));
+ const domainLines=shuffle([...itemLines,...present.flatMap(x=>pick(realmWisdom[x.index],2))]);
  const measures=[];
  const add=(line)=>{if(line&&!measures.includes(line)&&measures.length<24)measures.push(line);};
  add(pick(openingPool)[0]);
