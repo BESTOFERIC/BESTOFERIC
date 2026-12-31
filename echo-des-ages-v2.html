@@ -286,6 +286,8 @@ footer{position:relative;text-align:center;padding:22px;color:#8292a7;font-size:
 #doorPrompt{line-height:1.7;color:#c4d2e2}
 #finalPanel{display:none;border-color:#d8b46b;box-shadow:0 0 45px #d8b46b33}
 #finalText{white-space:pre-line;line-height:1.9;color:#e3edf7}
+#measurePicker .measure-choice{margin:4px;padding:9px 14px;border:1px solid #8ccff3;border-radius:20px;background:#142b49;color:#eaf6ff;cursor:pointer;font-size:12px;letter-spacing:1px}
+#measurePicker .measure-choice.active{background:linear-gradient(120deg,#d9c17f,#8fdfff);color:#101a2d;border-color:#fff2c2;box-shadow:0 0 18px #8bdfff88}
 #finalDoor{display:none;margin:28px auto;padding:20px;max-width:300px;border:2px solid #d8b46b;border-radius:90px 90px 8px 8px;background:radial-gradient(ellipse,#285477,#08101d);box-shadow:0 0 35px #55bfff66;cursor:pointer;color:#f0d28b;letter-spacing:3px}
 #finalDoor:hover{box-shadow:0 0 65px #55c5ff}
 #resetJourney{background:transparent;color:#9eb4ca;border:1px solid #53677d;padding:10px 16px;margin:8px}
@@ -712,6 +714,12 @@ footer{color:#b7cce5;text-shadow:0 0 12px #75dfff44}
   <div id="finalDoor">PORTE XII<br/>LE LIVRE DE LA RÉPONSE</div>
   <div id="finalPanel">
    <h3>LE LIVRE XII · L'ÉCHO DES SAGES</h3>
+   <div id="measurePicker" style="text-align:center;margin:14px auto 20px">
+    <p style="color:#c8ddf5;margin:0 0 10px">CHOISIS LA LONGUEUR DE LA PAROLE DU GARDIEN</p>
+    <button type="button" class="measure-choice" data-count="12" onclick="setMeasureCount(12)">12 MESURES</button>
+    <button type="button" class="measure-choice active" data-count="24" onclick="setMeasureCount(24)">24 MESURES</button>
+    <button type="button" class="measure-choice" data-count="36" onclick="setMeasureCount(36)">36 MESURES</button>
+   </div>
    <p id="finalText"></p>
    <div style="text-align:center">
     <button class="action" onclick="revealSynthesis()">LIRE L'ANALYSE DU GARDIEN</button>
@@ -793,7 +801,10 @@ function nextDoor(){
  document.querySelector("#guardianIntro button").onclick=openFinalDoor;
 }
 function openFinalDoor(){document.getElementById("guardianIntro").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("finalPanel").style.display="block";revealSynthesis();window.scrollTo({top:document.getElementById("finalPanel").offsetTop-20,behavior:"smooth"});}
+let selectedMeasureCount=24;
+function setMeasureCount(n){selectedMeasureCount=[12,24,36].includes(n)?n:24;document.querySelectorAll("#measurePicker .measure-choice").forEach(b=>b.classList.toggle("active",Number(b.dataset.count)===selectedMeasureCount));if(document.getElementById("finalPanel").style.display!=="none")revealSynthesis();}
 function revealSynthesis(){
+ const targetMeasures=selectedMeasureCount;
  const selected=doors.map((d,i)=>(observations[i]||[]).map(k=>({door:i,item:d.items[k]}))).flat();
  const total=selected.length;
  const present=doors.map((d,i)=>({index:i,title:d.title,count:(observations[i]||[]).length,items:(observations[i]||[]).map(k=>d.items[k])})).filter(x=>x.count);
@@ -979,7 +990,7 @@ function revealSynthesis(){
  const domainLines=shuffle([...uniqueCross,...itemLines,...present.flatMap(x=>pick(realmWisdom[x.index],2))]);
  const insightLines=uniqueCross.length?uniqueCross:itemLines;
  const measures=[];
- const add=(line)=>{if(line&&!measures.includes(line)&&measures.length<24)measures.push(line);};
+ const add=(line)=>{if(line&&!measures.includes(line)&&measures.length<targetMeasures)measures.push(line);};
  add(pick(openingPool)[0]);
  add("Je ne cherche ni présage ni vérité cachée : seulement des liens possibles entre les observations.");
  add(pick(insightLines)[0]||pick(domainLines)[0]);
@@ -1005,16 +1016,39 @@ function revealSynthesis(){
  add(pick(bridges)[0]);
  const ending=pick(endings)[0];
  add(ending);
- while(measures.length<24){
-  const fallback=pick([...counselPool,...cautionPool,...bridges,...domainLines,...endings]);
-  if(!measures.includes(fallback))measures.push(fallback);
- }
+ const extensionPool=[
+  "Le premier royaume parle du décor ; le suivant révèle la manière dont tu le traverses. C'est dans leur dialogue que naît une lecture plus fine.",
+  "Une observation isolée attire le regard ; plusieurs observations mises en regard dessinent une atmosphère plus nuancée.",
+  "Le Gardien ne confond pas proximité et causalité : deux signes peuvent se rencontrer sans que l'un provoque l'autre.",
+  "Ce qui occupe beaucoup de place dans une journée n'est pas forcément ce qui compte le plus. Prends le temps de faire cette différence.",
+  "Les détails ordinaires ne demandent pas toujours une réponse. Parfois, les voir clairement suffit déjà à retrouver un peu de liberté.",
+  "La sagesse consiste aussi à laisser une question ouverte, plutôt que de lui inventer une réponse trop rapide.",
+  "Regarde ce qui revient, mais remarque également ce qui change. Le mouvement est aussi important que la répétition.",
+  "Ton attention est une lanterne : dirige-la vers ce qui t'aide à comprendre et laisse dans l'ombre ce qui ne mérite pas ton énergie.",
+  "Un même événement peut être vécu différemment selon le lieu, l'heure et la fatigue. Le contexte donne sa profondeur à l'observation.",
+  "Le monde extérieur propose son rythme ; tu peux chercher les moments où retrouver le tien.",
+  "Ne demande pas à chaque signe de révéler un secret. Certains ne sont que des fragments modestes d'une journée ordinaire.",
+  "La lecture d'aujourd'hui n'est pas une étiquette. Demain, d'autres observations pourront dessiner un autre paysage.",
+  "Il existe une différence entre remarquer une tension et lui abandonner toute la place. Le discernement aide à garder cette distance.",
+  "Les choses qui apaisent méritent autant d'attention que celles qui dérangent. L'équilibre se construit en observant les deux.",
+  "Un regard neuf ne change pas toujours les circonstances, mais il peut ouvrir une autre manière de les traverser.",
+  "Ce qui dépend de toi mérite une action simple ; ce qui ne dépend pas de toi mérite parfois d'être déposé.",
+  "Le temps transforme les impressions. Évite de figer aujourd'hui ce qui peut évoluer demain.",
+  "La rencontre de plusieurs royaumes ne donne pas un verdict : elle offre une carte provisoire pour réfléchir avec douceur.",
+  "Garde les faits à leur juste place, les hypothèses à leur place, et ton pouvoir de choisir au centre.",
+  "Le voyageur avance mieux lorsqu'il n'essaie pas de porter toutes les voix du monde sur ses épaules."
+ ];
+ const personalExtensions=shuffle(selected.map(x=>"Dans le carnet du jour, « "+x.item+" » rejoint les autres traces. Ce détail prend son sens dans l'ensemble, sans devenir à lui seul une conclusion."));
+ const extensionCandidates=shuffle([...personalExtensions,...uniqueCross,...extensionPool,...domainLines,...counselPool,...cautionPool]);
+ for(const line of extensionCandidates){if(measures.length>=targetMeasures)break;add(line);}
+ while(measures.length<targetMeasures){add("Le Gardien te rappelle que l'observation reste un début de réflexion, jamais une condamnation ni une prédiction.");}
  const sections=["I · LES SIGNES","II · LA SAGESSE","III · LE CHEMIN"];
- let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\\n24 MESURES · UNE LECTURE DES ONZE PORTES\\n\\n";
+ const measuresPerSection=targetMeasures/3;
+ let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\\n"+targetMeasures+" MESURES · UNE LECTURE DES ONZE PORTES\\n\\n";
  for(let s=0;s<3;s++){
   out+=sections[s]+"\\n";
-  for(let i=0;i<8;i++){
-   const n=s*8+i+1;
+  for(let i=0;i<measuresPerSection;i++){
+   const n=s*measuresPerSection+i+1;
    out+=String(n).padStart(2,"0")+" · "+measures[n-1]+"\\n";
   }
   out+="\\n";
