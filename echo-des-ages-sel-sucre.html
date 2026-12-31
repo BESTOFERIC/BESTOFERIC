@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ÉCHO DES ÂGES — SEL / SUCRE</title>
+<meta name="description" content="Une expérience interactive autour de onze portes, quinze symboles, deux cristaux et sept miroirs.">
+<style>
+:root{--bg:#070b16;--panel:#101a2b;--gold:#e1c27a;--blue:#8ad9ff;--salt:#dff5ff;--sugar:#f6cb78;--ink:#eaf1fa;--muted:#a9b8cb;--line:#34445b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:Georgia,serif;background:radial-gradient(ellipse at 50% 0,#243b56 0,#101a2c 38%,#060914 78%);min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{text-align:center;padding:35px 16px 18px}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:4px;color:var(--blue)}
+h1{font-size:clamp(25px,5vw,47px);font-weight:normal;letter-spacing:clamp(2px,1vw,8px);color:var(--gold);margin:12px 0}
+.subtitle{color:#c3d2e3;letter-spacing:2px;font-size:13px}
+.intro{max-width:760px;margin:20px auto 0;color:#d0dbea;line-height:1.7}
+main{max-width:1080px;margin:auto;padding:12px 16px 60px}
+.crystals{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px auto 24px}
+.crystal{border:1px solid var(--line);border-radius:16px;padding:17px;background:#0b1423d9;position:relative;overflow:hidden}
+.crystal:before{content:"";position:absolute;width:130px;height:130px;border-radius:50%;filter:blur(35px);opacity:.2;right:-20px;top:-35px}
+.crystal.salt:before{background:#9ee6ff}.crystal.sugar:before{background:#e8ae43}
+.crystal h2{margin:0 0 6px;font-size:19px;font-weight:normal}.salt h2{color:var(--salt)}.sugar h2{color:var(--sugar)}
+.crystal p{margin:0;color:#bac9d9;font:13px/1.6 Arial,sans-serif}
+.legend{font:12px Arial,sans-serif;color:var(--muted);text-align:center;margin:8px 0 22px}
+.section-title{text-align:center;color:var(--gold);font-size:21px;font-weight:normal;letter-spacing:2px;margin:26px 0 14px}
+.door-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.door-tab{border:1px solid #53627a;background:#111d30;color:#dce7f3;border-radius:10px;padding:11px 8px;text-align:left;transition:.2s}
+.door-tab small{display:block;color:#9eb2c9;font:10px Arial,sans-serif;letter-spacing:1px;margin-bottom:4px}
+.door-tab strong{font-size:13px;font-weight:normal}
+.door-tab.active{border-color:var(--gold);background:linear-gradient(145deg,#29364b,#111b2b);box-shadow:0 0 18px #d8b46b33}
+.door-panel{margin:18px 0 0;border:1px solid #786743;border-radius:18px;background:linear-gradient(145deg,#17263aee,#0b1220f5);padding:clamp(16px,3vw,26px);box-shadow:0 18px 40px #0005}
+.door-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}
+.door-heading h2{margin:0;color:var(--gold);font-weight:normal;font-size:clamp(20px,4vw,28px)}
+.door-heading p{margin:8px 0 0;color:#c0d0e0;font:13px/1.6 Arial,sans-serif;max-width:650px}
+.counter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c6d6e7;font:11px Arial,sans-serif;white-space:nowrap}
+.symbol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:20px 0}
+.symbol{border:1px solid #35445a;background:#0b1422;border-radius:12px;padding:12px;min-height:105px}
+.symbol-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#263a51;color:#f0d18a;font:12px Arial,sans-serif;flex:none}
+.symbol-name{font-size:14px}
+.markers{display:flex;gap:7px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:6px;border:1px solid #46566b;border-radius:8px;padding:7px 9px;color:#c9d7e5;font:11px Arial,sans-serif;cursor:pointer}
+.mark input{accent-color:#e4c47d;margin:0}
+.mark.salt-choice:has(input:checked){border-color:#9bdfff;background:#153044;color:#e5f8ff}
+.mark.sugar-choice:has(input:checked){border-color:#f0c36b;background:#382b18;color:#fff0cf}
+.nav-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.action{border:1px solid #d5b66d;background:linear-gradient(135deg,#e7cb8b,#98733d);color:#101827;padding:11px 17px;border-radius:8px;font-weight:bold;font-size:12px;letter-spacing:1px}
+.action.secondary{background:#142238;color:#dce9f5;border-color:#536984}
+.action:disabled{opacity:.35;cursor:not-allowed}
+.progress{height:5px;background:#26354a;border-radius:8px;overflow:hidden;margin:16px 0 4px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#8ad9ff,#e1c27a);width:0}
+.summary-line{text-align:center;color:#aabbd0;font:11px Arial,sans-serif;margin:9px 0}
+.mirrors{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px}
+.mirror{border:1px solid #806c48;background:radial-gradient(ellipse at top,#273b52,#101827 75%);padding:15px;border-radius:13px;min-height:160px}
+.mirror .mirror-no{font:10px Arial,sans-serif;letter-spacing:2px;color:#9edcff}
+.mirror h3{margin:8px 0;color:var(--gold);font-size:16px;font-weight:normal}
+.mirror p{margin:0;color:#d2deeb;font:13px/1.65 Arial,sans-serif}
+.result{display:none;margin-top:22px;border:1px solid var(--gold);border-radius:16px;padding:20px;background:#0d1828}
+.result h2{text-align:center;color:var(--gold);font-weight:normal;letter-spacing:2px}
+.result-intro{text-align:center;color:#bdcddd;font:13px/1.7 Arial,sans-serif}
+footer{text-align:center;color:#8092a8;padding:22px;font:10px Arial,sans-serif;letter-spacing:2px}
+@media(max-width:600px){.crystals{grid-template-columns:1fr}.door-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.symbol-grid{grid-template-columns:1fr 1fr}.symbol{padding:9px}.mark{padding:6px 7px}}
+@media(max-width:390px){.symbol-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">UNE EXPÉRIENCE INDÉPENDANTE · ÉCHO DES ÂGES</div>
+<h1>SEL / SUCRE</h1>
+<div class="subtitle">11 PORTES · 15 SYMBOLES · 7 MIROIRS</div>
+<p class="intro">Deux cristaux, deux lectures symboliques. Parcourez les onze portes, choisissez les empreintes qui retiennent votre attention, puis laissez le Gardien des Sages relier les signes dans les sept miroirs.</p>
+</header>
+<main>
+<section class="crystals" aria-label="Les deux cristaux">
+<article class="crystal salt"><h2>◇ Le Sel — la projection</h2><p>Dispersion, circulation, manifestation. Une image symbolique de ce qui se diffuse et traverse les espaces.</p></article>
+<article class="crystal sugar"><h2>✧ Le Sucre — l'empreinte</h2><p>Dépôt, conservation, mémoire. Une image symbolique de ce qui s'inscrit, demeure et laisse une trace.</p></article>
+</section>
+<div class="legend">Pour chaque symbole, cochez SEL, SUCRE, ou les deux. Vous pouvez laisser une porte sans sélection.</div>
+<h2 class="section-title">LES ONZE PORTES DU PARCOURS</h2>
+<nav class="door-nav" id="doorNav" aria-label="Choisir une porte"></nav>
+<section class="door-panel" aria-live="polite">
+<div class="door-heading"><div><h2 id="doorTitle"></h2><p id="doorPrompt"></p></div><div class="counter" id="doorCounter">0 / 15 symboles activés</div></div>
+<div class="progress"><span id="progressBar"></span></div>
+<div class="symbol-grid" id="symbolGrid"></div>
+<div class="nav-actions"><button class="action secondary" id="prevDoor">← PORTE PRÉCÉDENTE</button><button class="action" id="nextDoor">PORTE SUIVANTE →</button></div>
+</section>
+<div class="summary-line" id="globalSummary">Aucune empreinte sélectionnée pour le moment.</div>
+<div style="text-align:center;margin:25px 0 8px"><button class="action" id="readMirrors">OUVRIR LES SEPT MIROIRS</button> <button class="action secondary" id="resetAll">RECOMMENCER</button></div>
+<section class="result" id="result">
+<h2>LE LIVRE DES SEPT MIROIRS</h2>
+<p class="result-intro">Le Gardien des Sages ne juge pas les personnes. Il propose une lecture symbolique des traces sélectionnées. Cette expérience est une création poétique et interactive, pas un dispositif scientifique de projection ou de transmission d'identité.</p>
+<div class="mirrors" id="mirrorGrid"></div>
+</section>
+</main>
+<footer>LE SEL DISPERSE · LE SUCRE CONSERVE · LE GARDIEN INTERPRÈTE</footer>
+<script>
+const doors=[
+["I","Les bruits du monde","La Porte de l’Explosif","Quels sons, rythmes ou ruptures attirent votre attention dans l'environnement ?"],
+["II","Les odeurs","La Porte de la Belle","Quelles présences olfactives, discrètes ou marquantes, semblent laisser une trace ?"],
+["III","Les habitudes","La Porte du Stratège","Quels rituels, répétitions et automatismes structurent le quotidien ?"],
+["IV","Les gestes et les objets","La Porte du Finisseur","Quels gestes et objets semblent porter une mémoire ou déclencher une action ?"],
+["V","Les personnes croisées","La Porte de l’Outsider","Quelles présences, distances ou rencontres modifient l'atmosphère d'un lieu ?"],
+["VI","Les paroles et les silences","La Porte du Malin","Quels mots, silences, échos ou non-dits persistent après une rencontre ?"],
+["VII","Les images et les écrans","La Porte de la Reine","Quelles images, représentations ou apparitions captent le regard ?"],
+["VIII","Les déplacements","La Porte du Rapide","Quels passages, trajets et changements de direction rythment l'espace ?"],
+["IX","Les émotions et les ambiances","La Porte de la Surprise","Quelles variations d'ambiance ou impressions restent présentes ?"],
+["X","Le temps et les rythmes","La Porte du Leader","Quelles cadences, attentes et accélérations organisent le temps ?"],
+["XI","L’environnement","La Porte de la Valeur","Quels éléments naturels ou matériels composent le décor et laissent leur marque ?"]
+];
+const symbols=["Le Leader","L’Outsider","La Belle","Le Finisseur","La Reine","Le Rapide","Le Malin","La Surprise","Le Champion","L’Explosif","Le Stratège","La Valeur","Le Rebelle","La Chanceuse","Le Vainqueur"];
+const mirrors=[
+["Orgueil","Image, représentation et visibilité","Que révèle la place donnée à l'image, à la présence et à ce qui cherche à être vu ?"],
+["Avarice","Rétention, accumulation et attachement","Qu'est-ce qui semble se conserver, se répéter ou se retenir dans les traces observées ?"],
+["Luxure","Attraction, sensations et séduction","Quels éléments attirent l'attention et mettent les sens en mouvement ?"],
+["Envie","Comparaison, distance et désir","Quelles différences entre les lieux, les images ou les présences font naître un contraste ?"],
+["Gourmandise","Multiplication des stimulations","Les signes se concentrent-ils, se dispersent-ils ou se superposent-ils ?"],
+["Colère","Friction, pression et tension","Où les rythmes semblent-ils se heurter ou créer une impression de tension ?"],
+["Paresse","Inertie, attente et ralentissement","Quelles traces évoquent la pause, la répétition ou un mouvement qui tarde à repartir ?"]
+];
+let current=0;
+const selected=doors.map(()=>Array.from({length:15},()=>({salt:false,sugar:false})));
+const nav=document.getElementById("doorNav"),grid=document.getElementById("symbolGrid");
+function countDoor(i){return selected[i].filter(x=>x.salt||x.sugar).length}
+function totals(){let salt=0,sugar=0,active=0;selected.forEach(d=>d.forEach(x=>{if(x.salt)salt++;if(x.sugar)sugar++;if(x.salt||x.sugar)active++}));return{salt,sugar,active}}
+function renderNav(){nav.innerHTML=doors.map((d,i)=>'<button class="door-tab '+(i===current?'active':'')+'" data-door="'+i+'"><small>PORTE '+d[0]+'</small><strong>'+d[2]+'</strong></button>').join("");nav.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{current=Number(b.dataset.door);render()}))}
+function render(){
+renderNav();const d=doors[current];document.getElementById("doorTitle").textContent="PORTE "+d[0]+" — "+d[1];document.getElementById("doorPrompt").textContent=d[2]+" · "+d[3];
+grid.innerHTML=symbols.map((s,i)=>{const v=selected[current][i];return '<article class="symbol"><div class="symbol-top"><span class="num">'+(i+1)+'</span><span class="symbol-name">'+s+'</span></div><div class="markers"><label class="mark salt-choice"><input type="checkbox" data-index="'+i+'" data-kind="salt" '+(v.salt?'checked':'')+'> Sel</label><label class="mark sugar-choice"><input type="checkbox" data-index="'+i+'" data-kind="sugar" '+(v.sugar?'checked':'')+'> Sucre</label></div></article>'}).join("");
+grid.querySelectorAll("input").forEach(input=>input.addEventListener("change",()=>{selected[current][Number(input.dataset.index)][input.dataset.kind]=input.checked;updateCounts()}));
+document.getElementById("prevDoor").disabled=current===0;document.getElementById("nextDoor").disabled=current===10;updateCounts();
+}
+function updateCounts(){const c=countDoor(current),t=totals();document.getElementById("doorCounter").textContent=c+" / 15 symboles activés";document.getElementById("progressBar").style.width=(c/15*100)+"%";document.getElementById("globalSummary").textContent=t.active+" symboles activés · "+t.salt+" empreintes Sel · "+t.sugar+" empreintes Sucre · "+doors.filter((d,i)=>countDoor(i)>0).length+" portes explorées."}
+document.getElementById("prevDoor").addEventListener("click",()=>{current=Math.max(0,current-1);render()});
+document.getElementById("nextDoor").addEventListener("click",()=>{current=Math.min(10,current+1);render()});
+function makeReading(mirror,index,t,doorCounts,symbolCounts){
+const saltDoors=doorCounts.filter(x=>x.salt>0).length,sugarDoors=doorCounts.filter(x=>x.sugar>0).length;
+const dominant=doorCounts.reduce((a,b)=>b.total>a.total?b:a,doorCounts[0]);
+const topSymbol=symbolCounts.reduce((a,b)=>b.total>a.total?b:a,symbolCounts[0]);
+const phrases=[
+"Le premier miroir interroge la manière dont une présence devient visible. Les signes les plus marqués se trouvent autour de "+dominant.name.toLowerCase()+". Le Gardien invite à distinguer ce qui est montré de ce qui est réellement perçu.",
+"Le deuxième miroir observe ce qui demeure. Les empreintes Sucre apparaissent dans "+sugarDoors+" portes, tandis que les traces Sel circulent dans "+saltDoors+" portes. La mémoire n'est pas immobile : elle se transforme avec le temps.",
+"Le troisième miroir suit les attractions. Le symbole qui revient le plus est "+topSymbol.name+". Il peut représenter un point d'appel dans ce paysage d'observations, sans imposer une interprétation unique.",
+"Le quatrième miroir met en regard les différences. Les contrastes entre projection et empreinte invitent à regarder les écarts, les distances et les reflets sans les confondre avec des certitudes.",
+"Le cinquième miroir examine la densité des signes. "+t.active+" symboles ont été activés. Leur répartition suggère une circulation "+(t.salt>t.sugar?"plus marquée du côté de la projection":t.sugar>t.salt?"plus marquée du côté de l'empreinte":"équilibrée entre projection et empreinte")+".",
+"Le sixième miroir cherche les frictions. Les portes où Sel et Sucre coexistent peuvent symboliser des zones de rencontre entre mouvement et conservation. Une tension n'est pas une faute : elle peut simplement signaler un changement.",
+"Le septième miroir revient au tempo. Les portes non renseignées restent des espaces silencieux, et non des manques. Le Gardien rappelle que toute mémoire a besoin de mouvement, mais aussi de pauses."
+];
+return phrases[index];
+}
+function openMirrors(){
+const t=totals();if(!t.active){alert("Choisissez au moins une empreinte dans une porte avant d'ouvrir les miroirs.");return}
+const doorCounts=doors.map((d,i)=>{let salt=0,sugar=0;selected[i].forEach(x=>{if(x.salt)salt++;if(x.sugar)sugar++});return{name:d[1],salt,sugar,total:salt+sugar}});
+const symbolCounts=symbols.map((name,i)=>{let salt=0,sugar=0;selected.forEach(d=>{if(d[i].salt)salt++;if(d[i].sugar)sugar++});return{name,salt,sugar,total:salt+sugar}});
+document.getElementById("mirrorGrid").innerHTML=mirrors.map((m,i)=>'<article class="mirror"><div class="mirror-no">MIROIR '+(i+1)+' · '+m[0].toUpperCase()+'</div><h3>'+m[1]+'</h3><p>'+makeReading(m,i,t,doorCounts,symbolCounts)+'</p></article>').join("");
+const result=document.getElementById("result");result.style.display="block";result.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("readMirrors").addEventListener("click",openMirrors);
+document.getElementById("resetAll").addEventListener("click",()=>{if(!confirm("Effacer toutes les empreintes sélectionnées ?"))return;selected.forEach(d=>d.forEach(x=>{x.salt=false;x.sugar=false}));document.getElementById("result").style.display="none";current=0;render()});
+render();
+</script>
+</body>
+</html>
