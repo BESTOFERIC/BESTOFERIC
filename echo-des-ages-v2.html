@@ -805,6 +805,9 @@ function revealSynthesis(){
  let seed=0;
  const signature=selected.map(x=>x.door+":"+x.item).join("|");
  for(let i=0;i<signature.length;i++)seed=(seed*31+signature.charCodeAt(i))>>>0;
+ // La signature conserve les observations ; une nouvelle graine renouvelle chaque lecture.
+ seed^=(Date.now()>>>0);
+ seed^=Math.floor(Math.random()*4294967295);
  const choose=arr=>{seed=(seed*1664525+1013904223)>>>0;return arr[seed%arr.length];};
  const clean=s=>s.replace(/^[IVX]+\s*[·.-]\s*/,"");
  const normalize=s=>(s||"").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -838,12 +841,16 @@ function revealSynthesis(){
   }
   const spread=doorsOf(evidence);
   const cross=spread.length>1
-   ?" Ces indices se répondent entre "+spread.slice(0,3).map(x=>"« "+x+" »").join(" et ")+", ce qui donne au symbole une portée plus large qu'un fait isolé."
-   : " Le signe prend une autre dimension lorsqu'on le rapproche du reste du parcours, même si les indices viennent surtout d'un même royaume.";
+   ?choose([" Ces indices se répondent entre "," Un fil discret relie ici ","Leur écho circule entre "])+spread.slice(0,3).map(x=>"« "+x+" »").join(" et ")+choose([", ce qui donne au symbole une portée plus large qu'un fait isolé.",", révélant une résonance qui dépasse chaque observation prise séparément."])
+   :choose([" Le signe prend une autre dimension lorsqu'on le rapproche du reste du parcours, même si les indices viennent surtout d'un même royaume."," Même concentré dans un seul royaume, ce signe éclaire le parcours lorsqu'on le met en perspective avec les autres portes."," Son sens ne s'arrête pas à cette porte : le Gardien le replace dans l'ensemble du voyage."]);
   const basis=indirect
-   ?"Par un rapprochement indirect avec "+quoteItems(evidence)+", le Gardien fait émerger "
-   :"Les observations "+quoteItems(evidence)+" font ressortir ";
-  return {name:lens.name,symbol:lens.symbol,score:direct.length,doors:spread,text:basis+lens.symbol+". "+lens.reading+cross};
+   ?choose(["Par un rapprochement indirect avec ","En reliant autrement ","À travers un écho discret entre "])+quoteItems(evidence)+", le Gardien fait émerger "
+   :choose(["Les observations ","Dans le croisement des signes ","La rencontre entre les indices "])+quoteItems(evidence)+" fait ressortir ";
+  return {name:lens.name,symbol:lens.symbol,score:direct.length,doors:spread,text:basis+lens.symbol+". "+choose([
+   lens.reading,
+   "Le Gardien contemple ce signe sous un autre angle : "+lens.reading,
+   "Une seconde lecture se dessine : "+lens.reading
+  ])+cross};
  });
  const ranked=analyses.slice().sort((a,b)=>b.score-a.score);
  const strongest=ranked[0],second=ranked[1];
