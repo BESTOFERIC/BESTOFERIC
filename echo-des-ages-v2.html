@@ -653,6 +653,15 @@ footer{color:#b7cce5;text-shadow:0 0 12px #75dfff44}
  .sigil-realm{font-size:12px!important;letter-spacing:2px!important}
 }
 
+
+/* CHANT ANCESTRAL — panneau du Livre XII */
+.song-panel{max-width:900px;margin:28px auto 18px;padding:26px 24px;border:1px solid rgba(216,190,126,.48);border-radius:34px 16px 38px 18px;background:linear-gradient(145deg,rgba(13,34,63,.92),rgba(40,28,69,.9));box-shadow:0 0 36px rgba(90,180,255,.16),inset 0 0 28px rgba(222,190,130,.08);text-align:center}
+.song-panel h3{color:#f2d99a;letter-spacing:2px}
+.song-panel>p{color:#d5e5f7;line-height:1.7}
+.song-lyrics{white-space:pre-wrap;text-align:left;max-height:420px;overflow:auto;padding:20px;margin:18px 0;border-radius:20px;background:rgba(3,13,29,.55);border:1px solid rgba(160,198,235,.22);color:#f2e8d1;line-height:1.8}
+.song-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.song-note{font-size:.88rem;opacity:.78}
+@media(max-width:650px){.song-panel{padding:18px 14px}.song-actions{flex-direction:column}.song-actions .action{width:100%}}
 </style>
 </head>
 <body>
@@ -715,8 +724,20 @@ footer{color:#b7cce5;text-shadow:0 0 12px #75dfff44}
    <h3>LE LIVRE XII · L'ÉCHO DES SAGES</h3>
    <p style="color:#c8ddf5;text-align:center;margin:14px auto 20px">12 MESURES FIXES · UNE SEULE LONGUEUR DE RÉPONSE</p>
    <p id="finalText"></p>
+   <div id="ancestralSong" class="song-panel" style="display:none">
+    <h3>✧ LE CHANT ANCESTRAL · ÉCHO DES SAGES ✧</h3>
+    <p>Le Gardien transforme les sept mesures en paroles destinées à être chantées. Le sens de l'analyse reste intact.</p>
+    <div id="songLyrics" class="song-lyrics"></div>
+    <div class="song-actions">
+     <button class="action" onclick="copyAncestralLyrics()">COPIER LES PAROLES</button>
+     <button class="action" onclick="copyAncestralStyle()">COPIER LA DIRECTION MUSICALE</button>
+     <button class="action" onclick="openSunoForAncestralSong()">OUVRIR SUNO POUR CRÉER LE CHANT</button>
+    </div>
+    <p class="song-note">La création audio se fait dans Suno pour cette première version. Le site prépare les paroles personnalisées et la direction musicale ; il ne transmet aucune clé de compte.</p>
+   </div>
    <div style="text-align:center">
     <button class="action" onclick="revealSynthesis()">LIRE L'ANALYSE DU GARDIEN</button>
+    <button class="action" onclick="prepareAncestralSong()">ÉVEILLER LE CHANT ANCESTRAL</button>
     <button id="resetJourney" onclick="restartJourney()">RECOMMENCER LE VOYAGE</button>
    </div>
   </div>
@@ -880,6 +901,53 @@ function revealSynthesis(){
  });
  out+="Cette lecture est une interprétation symbolique construite à partir des cases cochées dans les onze portes. Elle décrit le monde observé ; elle ne juge ni le visiteur ni les personnes croisées.";
  answer.textContent=out;
+}
+
+// CHANT ANCESTRAL : prépare des paroles à partir des sept mesures existantes.
+// Cette fonction ne modifie ni les observations ni le moteur d'analyse.
+let ancestralLyricsCache="";
+const ancestralStylePrompt="Ancestral cinematic sacred folk chant, solemn and timeless. Deep warm elderly male lead vocal, airy ethereal female choir answering softly, ancient frame drums, deep strings, mysterious piano, distant flutes, luminous atmospheric textures. Slow ceremonial pulse around 82 BPM, gradual emotional rise, reverent and wise, organic human voices, no pop beat, no EDM, no aggressive delivery. French lyrics, clear diction, intimate mystical atmosphere. The song must transmit wisdom born from everyday signs, never sound like entertainment or a commercial jingle.";
+function prepareAncestralSong(){
+ const source=document.getElementById("finalText").innerText.trim();
+ if(!source || source.includes("LE GRIMOIRE EST ENCORE SILENCIEUX")){
+  showMessage("LE CRISTAL ATTEND","Le Gardien doit d'abord avoir terminé ses sept mesures. Reprends le parcours et dépose quelques observations.");
+  return;
+ }
+ const blocks=source.split(/\\n(?=\\d{2} · )/).filter(x=>/^\\d{2} · /.test(x));
+ if(blocks.length!==7){
+  showMessage("LE CHANT NE PEUT PAS ENCORE NAÎTRE","Les sept mesures complètes sont nécessaires pour composer le chant ancestral.");
+  return;
+ }
+ const verses=blocks.map((block,index)=>{
+  const lines=block.split("\\n");
+  const heading=lines.shift().replace(/^\\d{2} · /,"").trim();
+  let body=lines.join(" ").replace(/Cette lecture est une interprétation[\\s\\S]*/,"").trim();
+  const sentences=body.match(/[^.!?]+[.!?]+/g)||[body];
+  let excerpt=sentences.slice(0,2).join(" ").trim();
+  if(excerpt.length>330)excerpt=excerpt.slice(0,327).replace(/\\s+\\S*$/,"")+"…";
+  return "[Verse "+(index+1)+"]\\n"+heading+".\\n"+excerpt;
+ });
+ ancestralLyricsCache="[Intro — voix grave, presque murmurée]\\nDans le silence des onze portes,\\nLe cristal recueille les signes du monde…\\n\\n"+verses.join("\\n\\n")+"\\n\\n[Chorus — voix masculine et chœur féminin]\\nLes signes éveillent la réflexion,\\nLa sagesse éclaire le chemin.\\nÀ travers les âges et les saisons,\\nÉcoutons l'écho du monde ancien.\\n\\n[Outro — chœur lointain]\\nLe Gardien ne rend aucun verdict.\\nIl ouvre un chemin de lumière.";
+ document.getElementById("songLyrics").textContent=ancestralLyricsCache;
+ document.getElementById("ancestralSong").style.display="block";
+ document.getElementById("ancestralSong").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function copySongText(value,successMessage){
+ try{
+  await navigator.clipboard.writeText(value);
+  showMessage("LE CRISTAL A TRANSMIS"," "+successMessage);
+ }catch(e){
+  const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
+  const ok=document.execCommand("copy");area.remove();
+  showMessage(ok?"LE CRISTAL A TRANSMIS":"COPIE NON DISPONIBLE",ok?successMessage:"Sélectionne le texte affiché et copie-le manuellement.");
+ }
+}
+function copyAncestralLyrics(){if(ancestralLyricsCache)copySongText(ancestralLyricsCache,"Les paroles personnalisées sont copiées.");}
+function copyAncestralStyle(){copySongText(ancestralStylePrompt,"La direction musicale ancestrale est copiée.");}
+function openSunoForAncestralSong(){
+ if(!ancestralLyricsCache){prepareAncestralSong();if(!ancestralLyricsCache)return;}
+ copySongText(ancestralLyricsCache+"\\n\\nSTYLE MUSICAL : "+ancestralStylePrompt,"Les paroles sont copiées. Colle-les dans Suno, puis ajoute la direction musicale.");
+ window.open("https://suno.com/create","_blank","noopener");
 }
 function restartJourney(){for(const k of Object.keys(observations))delete observations[k];currentDoor=0;document.getElementById("finalPanel").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("guardianIntro").style.display="block";document.getElementById("doorPanel").style.display="none";document.querySelector("#guardianIntro h3").textContent="RENCONTRE AVEC LE GARDIEN DU TEMPS";document.getElementById("guardianSpeech").textContent="Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. À la fin, la douzième porte révélera une lecture de tes observations.";const btn=document.querySelector("#guardianIntro button");btn.textContent="COMMENCER LE PARCOURS";btn.onclick=beginJourney;}
 function showMessage(title,text){document.getElementById("popTitle").textContent=title;document.getElementById("popText").textContent=text;document.getElementById("popup").style.display="flex";}
