@@ -582,6 +582,76 @@ footer{color:#b7cce5;text-shadow:0 0 12px #75dfff44}
 @media(max-width:600px){#doorPanel{min-height:0;padding:24px 18px}#doorPanel:before{right:-8%;top:7%;opacity:.11}#doorTitle{max-width:100%}#doorChoices{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#doorPanel,#doorChoices label{transition:none}}
 
+
+/* NOUVELLE IDENTITE DES ONZE ROYAUMES — HABILLAGE TRES VISIBLE */
+#lab{transition:background 0.5s ease!important}
+#doorPanel{
+ overflow:hidden!important;
+ min-height:560px!important;
+ padding:30px clamp(16px,4vw,42px)!important;
+ border-width:2px!important;
+ border-radius:54px 18px 54px 18px!important;
+}
+#doorSigil{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:8px!important;
+ min-height:190px!important;margin:-8px -12px 24px!important;padding:24px 12px!important;
+ border-radius:42px 12px 42px 12px!important;
+ background:radial-gradient(circle at 50% 35%,var(--realm-glow),transparent 68%),linear-gradient(135deg,var(--realm-bg),#10172c 82%)!important;
+ border:1px solid var(--realm-accent)!important;
+ box-shadow:0 0 35px var(--realm-glow),inset 0 0 30px #ffffff12!important;
+}
+.sigil-symbol{
+ display:grid!important;place-items:center!important;width:92px!important;height:92px!important;
+ border-radius:50%!important;font-size:58px!important;line-height:1!important;
+ color:var(--realm-accent)!important;
+ background:radial-gradient(circle,#ffffff30,transparent 68%)!important;
+ border:2px solid var(--realm-accent)!important;
+ text-shadow:0 0 18px var(--realm-accent)!important;
+ box-shadow:0 0 24px var(--realm-glow),inset 0 0 20px var(--realm-glow)!important;
+}
+.sigil-realm{font: bold 15px Arial,sans-serif!important;letter-spacing:3px!important;text-align:center!important;color:var(--realm-accent)!important}
+.sigil-hint{font:italic 14px Georgia,serif!important;text-align:center!important;color:#f2f5ff!important}
+#doorNumber{color:var(--realm-accent)!important;font-weight:bold!important}
+#doorTitle{color:var(--realm-accent)!important;text-shadow:0 0 18px var(--realm-glow)!important}
+#doorChoices label{
+ border:1px solid color-mix(in srgb,var(--realm-accent) 65%,transparent)!important;
+ background:linear-gradient(120deg,var(--realm-bg),#10172b)!important;
+ border-radius:15px 5px 15px 5px!important;
+ box-shadow:inset 4px 0 0 var(--realm-accent)!important;
+}
+#doorChoices input{accent-color:var(--realm-accent)!important}
+#doorChoices label:hover{border-color:var(--realm-accent)!important;box-shadow:0 0 20px var(--realm-glow)!important}
+#journeyProgress{color:var(--realm-accent)!important}
+#doorPanel[data-theme="sound"]{--realm-accent:#5ee7ff;--realm-glow:#19c8ef77;--realm-bg:#123e59;background:linear-gradient(145deg,#102f50,#071522)!important}
+#doorPanel[data-theme="scent"]{--realm-accent:#ff9bd1;--realm-glow:#f45bb877;--realm-bg:#542448;background:linear-gradient(145deg,#49213f,#1b1024)!important}
+#doorPanel[data-theme="ritual"]{--realm-accent:#ffc66e;--realm-glow:#ffae3977;--realm-bg:#57401e;background:linear-gradient(145deg,#443018,#1d1720)!important}
+#doorPanel[data-theme="motion"]{--realm-accent:#a8ff9b;--realm-glow:#5de87877;--realm-bg:#214c38;background:linear-gradient(145deg,#183d32,#0d1d1b)!important}
+#doorPanel[data-theme="encounter"]{--realm-accent:#ffb1a1;--realm-glow:#ff786877;--realm-bg:#59332e;background:linear-gradient(145deg,#4c292b,#201522)!important}
+#doorPanel[data-theme="voice"]{--realm-accent:#d5b5ff;--realm-glow:#a37aff77;--realm-bg:#38295e;background:linear-gradient(145deg,#302452,#12172b)!important}
+#doorPanel[data-theme="vision"]{--realm-accent:#ffe78a;--realm-glow:#f7d64e77;--realm-bg:#51451e;background:linear-gradient(145deg,#423a1b,#171a2a)!important}
+#doorPanel[data-theme="path"]{--realm-accent:#91c7ff;--realm-glow:#4a9eff77;--realm-bg:#23436c;background:linear-gradient(145deg,#1d3b62,#10182d)!important}
+#doorPanel[data-theme="heart"]{--realm-accent:#ff9bb5;--realm-glow:#f35c9077;--realm-bg:#5a263f;background:linear-gradient(145deg,#4c203c,#211329)!important}
+#doorPanel[data-theme="time"]{--realm-accent:#d6d1ff;--realm-glow:#9c91ff77;--realm-bg:#34305e;background:linear-gradient(145deg,#2c2a52,#10172b)!important}
+#doorPanel[data-theme="nature"]{--realm-accent:#b9f28b;--realm-glow:#8bdb5677;--realm-bg:#34512b;background:linear-gradient(145deg,#29452c,#111d20)!important}
+#lab[data-realm="sound"]{background:radial-gradient(ellipse at 50% 0%,#176a8b 0%,#071522 72%)!important}
+#lab[data-realm="scent"]{background:radial-gradient(ellipse at 50% 0%,#793b68 0%,#1b1024 72%)!important}
+#lab[data-realm="ritual"]{background:radial-gradient(ellipse at 50% 0%,#87602c 0%,#1d1720 72%)!important}
+#lab[data-realm="motion"]{background:radial-gradient(ellipse at 50% 0%,#367b52 0%,#0d1d1b 72%)!important}
+#lab[data-realm="encounter"]{background:radial-gradient(ellipse at 50% 0%,#965047 0%,#201522 72%)!important}
+#lab[data-realm="voice"]{background:radial-gradient(ellipse at 50% 0%,#634b99 0%,#12172b 72%)!important}
+#lab[data-realm="vision"]{background:radial-gradient(ellipse at 50% 0%,#8c762d 0%,#171a2a 72%)!important}
+#lab[data-realm="path"]{background:radial-gradient(ellipse at 50% 0%,#356b9d 0%,#10182d 72%)!important}
+#lab[data-realm="heart"]{background:radial-gradient(ellipse at 50% 0%,#994265 0%,#211329 72%)!important}
+#lab[data-realm="time"]{background:radial-gradient(ellipse at 50% 0%,#625b9d 0%,#10172b 72%)!important}
+#lab[data-realm="nature"]{background:radial-gradient(ellipse at 50% 0%,#547d3b 0%,#111d20 72%)!important}
+@media(max-width:600px){
+ #doorPanel{min-height:0!important;padding:22px 14px!important}
+ #doorSigil{min-height:165px!important}
+ .sigil-symbol{width:76px!important;height:76px!important;font-size:46px!important}
+ .sigil-realm{font-size:12px!important;letter-spacing:2px!important}
+}
+
 </style>
 </head>
 <body>
