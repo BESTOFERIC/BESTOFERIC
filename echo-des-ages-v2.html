@@ -714,12 +714,7 @@ footer{color:#b7cce5;text-shadow:0 0 12px #75dfff44}
   <div id="finalDoor">PORTE XII<br/>LE LIVRE DE LA RÉPONSE</div>
   <div id="finalPanel">
    <h3>LE LIVRE XII · L'ÉCHO DES SAGES</h3>
-   <div id="measurePicker" style="text-align:center;margin:14px auto 20px">
-    <p style="color:#c8ddf5;margin:0 0 10px">CHOISIS LA LONGUEUR DE LA PAROLE DU GARDIEN</p>
-    <button type="button" class="measure-choice" data-count="12" onclick="setMeasureCount(12)">12 MESURES</button>
-    <button type="button" class="measure-choice active" data-count="24" onclick="setMeasureCount(24)">24 MESURES</button>
-    <button type="button" class="measure-choice" data-count="36" onclick="setMeasureCount(36)">36 MESURES</button>
-   </div>
+   <p style="color:#c8ddf5;text-align:center;margin:14px auto 20px">12 MESURES · UNE LECTURE DIFFÉRENTE À CHAQUE QUESTIONNAIRE</p>
    <p id="finalText"></p>
    <div style="text-align:center">
     <button class="action" onclick="revealSynthesis()">LIRE L'ANALYSE DU GARDIEN</button>
@@ -801,260 +796,122 @@ function nextDoor(){
  document.querySelector("#guardianIntro button").onclick=openFinalDoor;
 }
 function openFinalDoor(){document.getElementById("guardianIntro").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("finalPanel").style.display="block";revealSynthesis();window.scrollTo({top:document.getElementById("finalPanel").offsetTop-20,behavior:"smooth"});}
-let selectedMeasureCount=24;
-function setMeasureCount(n){selectedMeasureCount=[12,24,36].includes(n)?n:24;document.querySelectorAll("#measurePicker .measure-choice").forEach(b=>b.classList.toggle("active",Number(b.dataset.count)===selectedMeasureCount));if(document.getElementById("finalPanel").style.display!=="none")revealSynthesis();}
 function revealSynthesis(){
- const targetMeasures=selectedMeasureCount;
  const selected=doors.map((d,i)=>(observations[i]||[]).map(k=>({door:i,item:d.items[k]}))).flat();
- const total=selected.length;
  const present=doors.map((d,i)=>({index:i,title:d.title,count:(observations[i]||[]).length,items:(observations[i]||[]).map(k=>d.items[k])})).filter(x=>x.count);
  const answer=document.getElementById("finalText");
- if(!total){
-  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\\n\\n« Voyageur, aucune empreinte n'a encore été déposée dans le cristal. Je ne fabriquerai pas de présage là où rien ne m'a été confié. Le silence aussi a sa place dans les anciens livres. Reviens lorsque tu souhaiteras partager quelques fragments de ton quotidien. »";
+ if(!selected.length){
+  answer.textContent="✧ LE GRIMOIRE EST ENCORE SILENCIEUX ✧\\n\\n« Voyageur, aucune observation n'a été déposée dans le cristal. Le Gardien préfère attendre tes réponses plutôt que d'inventer une lecture. »";
   return;
  }
- const breadth=present.length;
- const allItems=selected.map(x=>x.item);
- const has=re=>allItems.some(x=>re.test(x));
- const shuffle=arr=>{const out=arr.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;};
- const pick=(arr,n=1)=>shuffle(arr).slice(0,Math.min(n,arr.length));
- const realmWisdom={
-  0:["Les sons du monde composent une toile de fond : certains appellent l'attention, d'autres peuvent rester à leur juste distance.","Quand plusieurs bruits se superposent, retrouver un espace de calme devient une manière de reprendre son souffle.","L'oreille reçoit beaucoup, mais tout ce qu'elle entend n'a pas besoin de devenir une préoccupation."],
-  1:["Les odeurs sont des messagères discrètes du lieu : elles évoquent parfois le vivant, parfois les passages et les activités humaines.","Un même espace peut porter des traces très différentes ; mieux vaut observer leur présence sans leur prêter une histoire certaine.","Le décor se découvre aussi par les sens que l'on oublie souvent d'écouter."],
-  2:["Les habitudes donnent une forme aux journées ; elles peuvent soutenir le quotidien ou mériter, parfois, un petit réajustement.","Un rituel répété n'est pas forcément une prison : il peut être un repère, à condition de garder la liberté de le faire évoluer.","La routine trace un chemin connu. De temps en temps, un regard neuf permet de choisir ce que l'on souhaite conserver."],
-  3:["Les gestes ordinaires révèlent le rythme d'une journée, sans que chaque répétition cache nécessairement un message.","Les automatismes économisent parfois l'énergie ; les remarquer permet simplement de retrouver le choix quand il devient utile.","Un objet, un mouvement, une attente : ces détails dessinent la mécanique concrète du quotidien."],
-  4:["Les rencontres rappellent que chacun traverse sa propre journée ; un geste simple peut compter sans qu'on connaisse toute l'histoire de l'autre.","Les attitudes croisées ne livrent jamais toute la vérité d'une personne. L'observation gagne à rester humble et bienveillante.","La vie commune est faite de passages, de regards et de petits gestes dont le sens reste parfois ouvert."],
-  5:["Les paroles et les silences forment ensemble le paysage des échanges ; écouter ne signifie pas devoir tout retenir.","Une conversation n'est qu'un fragment. Le discernement consiste à ne pas transformer un propos isolé en certitude.","Le silence peut être une pause, une écoute ou simplement l'absence de mots : il mérite de rester pluriel."],
-  6:["Les images sollicitent le regard et parfois l'attention entière ; chacun peut choisir le temps qu'il leur accorde.","Toutes les images ne racontent pas le monde dans son ensemble. Prendre du recul aide à distinguer information, émotion et mise en scène.","L'écran ouvre une fenêtre, mais il ne remplace ni le paysage réel ni le jugement personnel."],
-  7:["Les déplacements montrent un monde en mouvement, avec ses accélérations, ses attentes et ses détours.","La vitesse des autres n'impose pas toujours la tienne. Trouver son propre rythme peut rendre le trajet plus léger.","Un détour n'est pas forcément un obstacle ; il peut simplement rappeler que le chemin n'est pas toujours rectiligne."],
-  8:["Les émotions décrivent une météo ressentie à un instant donné ; elles méritent d'être accueillies sans devenir une définition de soi.","Une ambiance peut changer au fil des heures. Ce qui est ressenti aujourd'hui n'enferme pas les jours à venir.","Nommer une sensation avec douceur permet parfois de lui faire une place sans lui laisser toute la scène."],
-  9:["Les rythmes du temps ne sont pas uniformes : certaines heures pressent, d'autres invitent à ralentir.","L'attente peut sembler longue, mais elle ne résume pas le voyage. Le temps vécu possède plusieurs cadences.","Observer les répétitions aide à reconnaître les habitudes du monde, sans supposer qu'elles annoncent ce qui viendra."],
-  10:["L'environnement rappelle que le quotidien se déroule dans un décor vivant, changeant et parfois imprévisible.","La météo, les lieux et les espaces fréquentés influencent les conditions d'une journée ; les besoins concrets restent de bons repères.","Prendre soin de son environnement commence parfois par remarquer ce qui rend un lieu accueillant ou difficile."]
+ // Une empreinte stable du questionnaire permet de varier les formulations
+ // sans changer arbitrairement le sens d'une même lecture.
+ const signature=selected.map(x=>x.door+":"+x.item).join("|");
+ let seed=0; for(let i=0;i<signature.length;i++) seed=(seed*31+signature.charCodeAt(i))>>>0;
+ const choose=arr=>{seed=(seed*1664525+1013904223)>>>0;return arr[seed%arr.length];};
+ const total=selected.length, breadth=present.length;
+ const ranked=present.slice().sort((a,b)=>b.count-a.count);
+ const first=ranked[0], second=ranked[1]||ranked[0];
+ const itemA=first.items[0], itemB=second.items[second.items.length-1];
+ const titles=present.map(x=>x.title);
+ const echoFor=(p)=>{
+  const ids=p.map(x=>x.index);
+  if(ids.some(x=>[0,6,8,9].includes(x))&&ids.some(x=>[2,3,7].includes(x)))return "L'ÉCHO DE LA PATIENCE";
+  if(ids.some(x=>[4,5,8,10].includes(x)))return "L'ÉCHO DE LA SÉRÉNITÉ";
+  if(ids.some(x=>[0,6,9].includes(x)))return "L'ÉCHO DE LA VIGILANCE";
+  if(ids.some(x=>[2,3,7].includes(x)))return "L'ÉCHO DU RENOUVEAU";
+  return "L'ÉCHO DE LA LUMIÈRE";
  };
- const patterns=[
-  {name:"L'ÉCHO DE LA SÉRÉNITÉ",doors:[1,4,5,8,10]},
-  {name:"L'ÉCHO DE LA VIGILANCE",doors:[0,1,6,8,9]},
-  {name:"L'ÉCHO DU RENOUVEAU",doors:[4,6,7,10]},
-  {name:"L'ÉCHO DE LA PATIENCE",doors:[2,3,7,9]},
-  {name:"L'ÉCHO DE LA LUMIÈRE",doors:[4,5,6,10]}
- ];
- const scores=patterns.map(p=>({p,score:present.reduce((n,x)=>n+(p.doors.includes(x.index)?x.count:0),0)})).sort((a,b)=>b.score-a.score);
- const primary=scores[0].score?scores[0].p:patterns[breadth>=7?2:0];
- const secondary=scores.find(x=>x.p!==primary&&x.score>0&&x.score>=scores[0].score*.55);
- const openingPool=[
-  "Approche, voyageur. Le cristal vient de recueillir les empreintes de ton passage.",
-  "Les onze portes se sont refermées doucement. À présent, leurs échos peuvent se répondre.",
-  "Le Livre XII s'ouvre : non pour prédire, mais pour relier ce que ton regard a choisi de remarquer.",
-  "Viens près du cristal. Il ne révèle aucun secret caché ; il rassemble des fragments du quotidien.",
-  "Le voyage s'achève ici, mais la réflexion commence. Écoutons ce que les royaumes ont en commun."
- ];
- const breadthLines=[
-  "Tes observations se concentrent sur quelques royaumes : cette fenêtre partielle suffit déjà à nourrir une réflexion.",
-  "Plusieurs domaines se croisent dans ton carnet ; leur rencontre offre un tableau plus nuancé qu'un signe isolé.",
-  "Les onze portes n'ont pas toutes parlé aujourd'hui. Leurs silences font aussi partie du paysage.",
-  "La diversité des observations dessine une journée faite de plusieurs plans, sans qu'il soit nécessaire de tout relier.",
-  "Certains royaumes occupent davantage la scène ; d'autres restent en retrait et pourront être explorés une autre fois."
- ];
- const bridges=[
-  "Un indice prend davantage de sens lorsqu'on le replace parmi les autres, plutôt que de le regarder seul.",
-  "Deux événements peuvent se côtoyer sans être liés ; la sagesse laisse une place à cette possibilité.",
-  "Le quotidien n'est pas un puzzle dont chaque pièce aurait une seule place : il garde ses nuances.",
-  "Ce qui revient mérite d'être remarqué, mais la répétition ne transforme pas automatiquement une chose en règle.",
-  "Le cristal rassemble les traces ; c'est à la réflexion de garder la mesure."
- ];
- const counselPool=[
-  "Choisis une seule chose concrète sur laquelle tu peux agir aujourd'hui ; le reste peut attendre son heure.",
-  "Préserve ton énergie en distinguant ce qui dépend de toi de ce qui appartient au mouvement du monde.",
-  "Si une situation te pèse, prends un temps de recul et, si nécessaire, parle-en à une personne de confiance.",
-  "Garde les habitudes qui te soutiennent et autorise-toi à ajuster doucement celles qui ne te conviennent plus.",
-  "Accorde à ton attention des pauses : elle est précieuse et n'a pas à répondre à chaque sollicitation.",
-  "Avance à ton rythme. Un petit changement choisi vaut mieux qu'une grande résolution imposée.",
-  "Lorsque le doute s'installe, reviens aux faits observables et évite de conclure dans la précipitation.",
-  "Fais une place aux rencontres et aux activités qui te font du bien, sans te forcer à tout accueillir."
- ];
- const cautionPool=[
-  "Ne transforme pas chaque détail en présage : certaines choses ne sont que des circonstances ordinaires.",
-  "Reste attentif sans laisser l'inquiétude décider à ta place ; le recul est aussi une force.",
-  "Ne prête pas aux autres des intentions que tu ne peux pas connaître ; observe les actes, pas les suppositions.",
-  "N'essaie pas de tout expliquer par une seule cause : le réel est souvent composé de plusieurs facteurs.",
-  "Ne confonds pas une journée difficile avec une destinée ; les situations évoluent et les perspectives aussi.",
-  "La vigilance éclaire le chemin, mais elle ne doit pas devenir une veille sans repos."
- ];
- const endings=[
-  "Les signes n'écrivent pas le destin ; ils invitent à mieux regarder le chemin.",
-  "La sagesse ne consiste pas à tout comprendre, mais à choisir avec calme ce qui mérite notre attention.",
-  "Que ta lucidité soit une lanterne, jamais un poids. La route reste ouverte.",
-  "Observe sans te condamner, avance sans te perdre, et laisse au temps sa part de mystère.",
-  "Le monde offre des indices, jamais un verdict : garde ta liberté de choisir la suite.",
-  "Ce que tu as observé aujourd'hui devient une matière à penser, non une limite à ton avenir."
- ];
- const interpretItem=(item)=>{
-  const t=item.toLowerCase();
-  const variants=[
-   [/moteur|circulation|klaxon|sirène|train|bus|transport|travaux|machine|bruit|voix|notification|sonnerie|silence/.test(t),[
-    "Le choix de « "+item+" » place la question du bruit et de l'attention au premier plan : tout entendre n'oblige pas à tout accueillir.",
-    "Avec « "+item+" », le paysage sonore devient un élément concret du récit. Tu peux remarquer ce qui attire ton attention, puis choisir ce qui mérite de la garder.",
-    "« "+item+" » rappelle que l'environnement sonore change l'ambiance d'un lieu, sans suffire à expliquer tout ce qui s'y passe."
-   ]],
-   [/odeur|cuisine|parfum|pollution|gaz|humidité|fleur|arbre|nature/.test(t),[
-    "« "+item+" » donne une place aux sensations et à la mémoire des lieux ; une impression reste une impression, pas une preuve.",
-    "En remarquant « "+item+" », tu prêtes attention à ce que le décor laisse dans l'air. Le contexte compte autant que la sensation.",
-    "Le signe « "+item+" » invite à observer les lieux avec les sens, sans tirer de conclusion hâtive."
-   ]],
-   [/téléphone|café|boisson|réseaux|trajet régulier|repas|informations|coucher|vérifier/.test(t),[
-    "« "+item+" » appartient aux petits rituels qui structurent une journée. La question utile est de savoir lesquels te servent vraiment.",
-    "Ce repère, « "+item+" », montre comment les habitudes organisent le temps ; elles peuvent rester des appuis tout en évoluant.",
-    "Avec « "+item+" », le Gardien t'invite à distinguer le rituel choisi de l'automatisme que l'on pourrait ajuster."
-   ]],
-   [/attendre|heure|porte|marcher|ranger|nettoyer|plusieurs choses|objet|répéter un geste/.test(t),[
-    "« "+item+" » attire le regard sur les gestes ordinaires. Les remarquer peut rendre un peu plus de liberté au choix.",
-    "Ce geste — « "+item+" » — appartient à la mécanique du quotidien ; il n'a pas besoin de cacher un sens secret pour être intéressant.",
-    "Le détail « "+item+" » rappelle que les journées se construisent aussi par de petites actions répétées."
-   ]],
-   [/personne|sourires|salutations|conversation|groupe|échange/.test(t),[
-    "En observant « "+item+" », tu rencontres une scène humaine, mais tu ne connais pas toute l'histoire des personnes présentes.",
-    "« "+item+" » rappelle que la vie commune se compose de passages et d'interactions ; la bienveillance commence par ne pas supposer.",
-    "Cette observation, « "+item+" », mérite un regard ouvert : un comportement visible ne révèle jamais toute une personne."
-   ]],
-   [/discussion|téléphone|dispute|rire|plaisanterie|sujet|rumeur|silence|écoute/.test(t),[
-    "« "+item+" » fait entrer les échanges dans la lecture. Écouter avec discernement, c'est aussi laisser aux paroles leur contexte.",
-    "Le signe « "+item+" » rappelle qu'une parole entendue n'est qu'un fragment ; mieux vaut éviter d'en faire une certitude générale.",
-    "Avec « "+item+" », le Gardien distingue ce qui a été entendu de ce qu'on pourrait imaginer derrière les mots."
-   ]],
-   [/écran|publicité|affiche|actualité|vidéo|panneau|signalisation|image/.test(t),[
-    "« "+item+" » souligne la place des images dans l'attention. Tu peux choisir quand regarder et quand revenir au monde autour de toi.",
-    "Cette trace visuelle, « "+item+" », rappelle qu'une image sélectionne toujours une partie du réel, jamais sa totalité.",
-    "En notant « "+item+" », tu observes ce qui capte le regard ; garde aussi un espace pour ce qui ne passe pas par un écran."
-   ]],
-   [/embouteillage|bondé|arrêt|gare|courent|dépêchent|vélo|trottinette|stationnement|rue|foule/.test(t),[
-    "« "+item+" » donne à voir le mouvement collectif. Le rythme du monde n'a pas à devenir une obligation personnelle.",
-    "Le déplacement « "+item+" » évoque une question de cadence, d'attente et d'espace ; chacun avance avec ses propres contraintes.",
-    "Avec « "+item+" », le chemin prend une forme concrète : parfois fluide, parfois encombrée, toujours à replacer dans son contexte."
-   ]],
-   [/stress|tension|joie|amusement|ennui|lassitude|surprise|impatience|apaisement|fatigue|curiosité|calme/.test(t),[
-    "« "+item+" » décrit une nuance ressentie à cet instant. Elle mérite d'être accueillie sans devenir une étiquette définitive.",
-    "Cette ambiance, « "+item+" », peut évoluer. Le Gardien t'invite à lui faire une place sans lui confier tout le gouvernail.",
-    "En relevant « "+item+" », tu nommes une couleur du moment ; aucune émotion ne résume à elle seule une journée."
-   ]],
-   [/matin|midi|travail|fin de journée|nocturne|heure|semaine|week-end|saison|attente/.test(t),[
-    "« "+item+" » attire l'attention sur les rythmes. Une répétition peut être utile à remarquer sans devenir une règle absolue.",
-    "Le repère temporel « "+item+" » invite à comparer les moments avec souplesse, sans supposer que demain suivra le même scénario.",
-    "Avec « "+item+" », le temps vécu entre dans le récit : certaines périodes accélèrent, d'autres demandent de la patience."
-   ]],
-   [/chaleur|froid|pluie|vent|orage|lumière|espaces verts|animaux|air|poussière|quartier|espaces|lieu/.test(t),[
-    "« "+item+" » rappelle que le cadre matériel influence le confort et les possibilités d'une journée. Les besoins concrets restent de bons repères.",
-    "Cette observation, « "+item+" », replace le quotidien dans son environnement réel : les lieux comptent, sans tout déterminer.",
-    "En remarquant « "+item+" », tu portes attention au décor vivant et changeant qui accompagne les journées."
-   ]]
-  ];
-  const found=variants.find(x=>x[0]);
-  const pool=found?found[1]:[
-   "« "+item+" » devient un fragment de ton observation du jour ; il mérite d'être regardé dans son contexte.",
-   "Le détail « "+item+" » enrichit le tableau sans imposer une conclusion unique."
-  ];
-  return pick(pool)[0];
- };
- const itemLines=shuffle(selected.map(x=>interpretItem(x.item)));
- const crossLines=[];
- const addCross=(condition,lines)=>{if(condition)crossLines.push(...pick(lines,2));};
- // Le Gardien cherche des relations entre les observations, sans prétendre qu'elles prouvent une cause.
- addCross(has(/train|bus|transport|circulation|embouteillage|gare|arrêt/i)&&has(/attendre|impatience|stress|fatigue|bruit|nuit/i),[
-  "Le mouvement des transports et les signes d'attente se répondent : le quotidien semble ici partagé entre déplacement et patience. Ce rapprochement décrit une ambiance, pas une explication certaine.",
-  "Quand les transports croisent l'attente ou la fatigue, le rythme extérieur peut prendre beaucoup de place. Le Gardien rappelle qu'il reste possible de préserver son propre tempo."
+ const opening=choose([
+  "Le cristal vient de recueillir "+total+" observations réparties dans "+breadth+" royaumes. Je vais lire leur ensemble, non isoler un signe.",
+  "Tes réponses forment un tableau de "+breadth+" domaines et "+total+" détails. C'est leur équilibre qui donne sa couleur à cette lecture.",
+  "Les onze portes ont livré "+total+" fragments. "+breadth+" royaumes se sont exprimés : écoutons ce qui les rapproche et ce qui les distingue."
  ]);
- addCross(has(/téléphone|réseaux sociaux|vidéos courtes|écrans|actualités|informations/i)&&has(/fatigue|ennui|stress|curiosité|matin|soir|nuit/i),[
-  "Les écrans rencontrent ici les rythmes et les sensations. La question n'est pas de condamner leur présence, mais de voir s'ils nourrissent la curiosité ou dispersent l'attention.",
-  "Lorsque les images et les informations accompagnent la fatigue ou les heures de repos, une pause choisie peut rendre à l'esprit un peu d'espace."
+ const dominant=choose([
+  "Le royaume le plus présent est « "+first.title+" », avec "+first.count+" observation(s). Il donne le ton principal de ton questionnaire.",
+  "« "+first.title+" » occupe la première place dans tes réponses. Ce domaine semble avoir particulièrement retenu ton attention.",
+  "Dans ton relevé, « "+first.title+" » rassemble le plus de signes. C'est donc le premier angle à partir duquel lire l'ensemble."
  ]);
- addCross(has(/café|boisson|repas|téléphone au réveil|trajet régulier|se coucher/i)&&has(/matin|midi|fin de journée|nocturne|heure|semaine|week-end/i),[
-  "Les habitudes rencontrent les repères du temps : certains rituels semblent donner une ossature à la journée. Ils peuvent être des appuis, tant qu'ils laissent place au choix.",
-  "Le croisement des routines et des horaires dessine une cadence familière. Le Gardien invite à distinguer ce qui facilite la journée de ce qui mérite parfois d'être assoupli."
+ const contrast=second.index!==first.index?choose([
+  "À ses côtés, « "+second.title+" » apporte un autre éclairage. La lecture ne se limite donc pas à un seul aspect du quotidien.",
+  "Le second domaine qui ressort est « "+second.title+" ». Sa présence nuance le premier thème et élargit la perspective.",
+  "Le dialogue entre « "+first.title+" » et « "+second.title+" » est important : tes réponses associent ces deux dimensions dans un même questionnaire."
+ ]):choose([
+  "Les réponses se concentrent surtout dans un même royaume. Cette concentration rend le thème visible, mais les autres domaines pourront compléter le tableau une prochaine fois.",
+  "Un domaine domine nettement aujourd'hui. Le Gardien y voit un point d'attention, pas une définition de toute ta vie."
  ]);
- addCross(has(/personne|groupe|conversation|sourires|salutations/i)&&has(/voix|discussions|rire|silence|écoute|dispute/i),[
-  "Les scènes humaines et les paroles forment un même paysage relationnel. Pourtant, une attitude ou quelques mots ne racontent jamais toute l'histoire d'une personne.",
-  "Les rencontres prennent une autre couleur lorsqu'on les rapproche des échanges entendus. La sagesse consiste à rester ouvert, sans remplir les silences avec des suppositions."
+ const concrete=choose([
+  "Tu as notamment retenu « "+itemA+" ». Ce détail donne un ancrage concret à la lecture : il décrit ce que tu as choisi de remarquer.",
+  "Le choix « "+itemA+" » mérite d'être replacé dans son contexte. Il compte dans ton relevé, sans devoir porter à lui seul toute l'interprétation.",
+  "Parmi les traces déposées, « "+itemA+" » rend cette lecture singulière : un autre questionnaire, avec d'autres choix, raconterait un autre paysage."
  ]);
- addCross(has(/espaces verts|animaux|fleurs|arbres|nature|calme|apaisement/i)&&has(/stress|fatigue|bruit|circulation|travaux|foule/i),[
-  "Le vivant et l'agitation apparaissent côte à côte. Ce contraste rappelle qu'un environnement peut offrir plusieurs ambiances à la fois ; repérer les lieux qui reposent devient précieux.",
-  "Entre les signes de nature et ceux de l'agitation, le tableau révèle un besoin possible d'équilibre. Un espace plus calme, même bref, peut aider à retrouver son souffle."
+ const concrete2=choose([
+  "Un autre fragment, « "+itemB+" », complète ce premier regard. C'est en rapprochant les détails que l'on obtient une vision plus équilibrée.",
+  "La présence de « "+itemB+" » élargit le tableau. Le Gardien le considère comme un élément complémentaire, et non comme une preuve isolée.",
+  "À côté de ce premier choix, « "+itemB+" » rappelle que ton quotidien comporte plusieurs dimensions."
  ]);
- addCross(has(/attendre|faire la queue|gare|arrêt|stationnement/i)&&has(/heure|attente|impatience|ennui|fatigue/i),[
-  "L'attente se retrouve à la croisée des gestes et du temps. Plutôt que de lutter contre chaque minute, le Gardien propose de choisir ce qui peut rendre ces pauses moins pesantes.",
-  "Plusieurs indices parlent de durée et de patience. Ils invitent à regarder comment le temps est vécu, sans confondre une attente ponctuelle avec toute une période de vie."
+ const relation=second.index!==first.index?choose([
+  "Le croisement de « "+first.title+" » et « "+second.title+" » suggère une lecture à deux niveaux : ce que tu remarques autour de toi et la manière dont tu traverses ces situations. C'est une piste de réflexion, pas une causalité.",
+  "Ces deux royaumes se répondent dans tes réponses. Leur rapprochement peut aider à comprendre l'ambiance générale, sans prétendre expliquer pourquoi les événements surviennent.",
+  "En mettant ces deux domaines en regard, on voit apparaître une nuance que chaque porte, prise séparément, ne montrerait pas. Voilà l'intérêt du questionnaire."
+ ]):choose([
+  "Les indices viennent principalement du même domaine. Avant d'en tirer une conclusion, il serait utile de voir si cette tendance se retrouve dans d'autres aspects du quotidien.",
+  "La répétition d'un thème attire l'attention, mais elle ne prouve ni une cause ni une règle. Elle invite simplement à observer avec précision."
  ]);
- addCross(has(/pluie|vent|orage|chaleur|froid|lumière|air|poussière/i)&&has(/trajet|transport|rue|espaces|lieu|stationnement/i),[
-  "Le décor naturel et les déplacements se rencontrent : les conditions d'un lieu modifient concrètement la manière de le traverser. Ici, les détails pratiques méritent autant d'attention que les impressions.",
-  "La météo et les lieux fréquentés composent ensemble le cadre de la journée. Le Gardien ramène cette lecture à l'essentiel : observer ce qui facilite ou complique réellement le quotidien."
+ const distribution=choose([
+  "Tu as exploré "+breadth+" royaumes sur onze. Les portes restées silencieuses ne sont pas des manques : elles indiquent seulement que ton regard s'est porté ailleurs aujourd'hui.",
+  "La répartition de tes réponses montre où ton attention s'est posée. Ce qui n'a pas été coché ne doit pas être interprété comme une absence dans ta vie.",
+  "Le questionnaire reflète un instant d'observation, pas une photographie complète de ton existence. D'autres jours pourraient faire émerger d'autres thèmes."
  ]);
- const uniqueCross=[...new Set(crossLines)];
- const domainLines=shuffle([...uniqueCross,...itemLines,...present.flatMap(x=>pick(realmWisdom[x.index],2))]);
- const insightLines=uniqueCross.length?uniqueCross:itemLines;
- const measures=[];
- const add=(line)=>{if(line&&!measures.includes(line)&&measures.length<targetMeasures)measures.push(line);};
- add(pick(openingPool)[0]);
- add("Je ne cherche ni présage ni vérité cachée : seulement des liens possibles entre les observations.");
- add(pick(insightLines)[0]||pick(domainLines)[0]);
- add(pick(breadthLines)[0]);
- add(pick(itemLines.length?itemLines:domainLines)[0]);
- add(pick(bridges)[0]);
- add(pick(insightLines)[0]||pick(domainLines)[0]);
- add("Voici l'écho qui domine cette lecture : "+primary.name+".");
- add(pick(realmWisdom[present[0].index])[0]);
- add(pick(domainLines)[0]);
- add(secondary?"Un second murmure accompagne le premier : "+secondary.p.name+".":"Aujourd'hui, un écho se détache ; les autres restent présents en arrière-plan.");
- add(pick(bridges)[0]);
- add(pick(insightLines)[0]||pick(domainLines)[0]);
- add(pick(breadthLines)[0]);
- add(pick(itemLines.length?itemLines:domainLines)[0]);
- add("Le cristal ne juge pas le voyageur ; il lui tend un miroir de réflexion.");
- add("✧ LE CONSEIL DU GARDIEN ✧");
- add(pick(counselPool)[0]);
- add(pick(counselPool)[0]);
- add(pick(domainLines)[0]);
- add("✧ LA GARDE DU SAGE ✧");
- add(pick(cautionPool)[0]);
- add(pick(bridges)[0]);
- const ending=pick(endings)[0];
- add(ending);
- const extensionPool=[
-  "Le premier royaume parle du décor ; le suivant révèle la manière dont tu le traverses. C'est dans leur dialogue que naît une lecture plus fine.",
-  "Une observation isolée attire le regard ; plusieurs observations mises en regard dessinent une atmosphère plus nuancée.",
-  "Le Gardien ne confond pas proximité et causalité : deux signes peuvent se rencontrer sans que l'un provoque l'autre.",
-  "Ce qui occupe beaucoup de place dans une journée n'est pas forcément ce qui compte le plus. Prends le temps de faire cette différence.",
-  "Les détails ordinaires ne demandent pas toujours une réponse. Parfois, les voir clairement suffit déjà à retrouver un peu de liberté.",
-  "La sagesse consiste aussi à laisser une question ouverte, plutôt que de lui inventer une réponse trop rapide.",
-  "Regarde ce qui revient, mais remarque également ce qui change. Le mouvement est aussi important que la répétition.",
-  "Ton attention est une lanterne : dirige-la vers ce qui t'aide à comprendre et laisse dans l'ombre ce qui ne mérite pas ton énergie.",
-  "Un même événement peut être vécu différemment selon le lieu, l'heure et la fatigue. Le contexte donne sa profondeur à l'observation.",
-  "Le monde extérieur propose son rythme ; tu peux chercher les moments où retrouver le tien.",
-  "Ne demande pas à chaque signe de révéler un secret. Certains ne sont que des fragments modestes d'une journée ordinaire.",
-  "La lecture d'aujourd'hui n'est pas une étiquette. Demain, d'autres observations pourront dessiner un autre paysage.",
-  "Il existe une différence entre remarquer une tension et lui abandonner toute la place. Le discernement aide à garder cette distance.",
-  "Les choses qui apaisent méritent autant d'attention que celles qui dérangent. L'équilibre se construit en observant les deux.",
-  "Un regard neuf ne change pas toujours les circonstances, mais il peut ouvrir une autre manière de les traverser.",
-  "Ce qui dépend de toi mérite une action simple ; ce qui ne dépend pas de toi mérite parfois d'être déposé.",
-  "Le temps transforme les impressions. Évite de figer aujourd'hui ce qui peut évoluer demain.",
-  "La rencontre de plusieurs royaumes ne donne pas un verdict : elle offre une carte provisoire pour réfléchir avec douceur.",
-  "Garde les faits à leur juste place, les hypothèses à leur place, et ton pouvoir de choisir au centre.",
-  "Le voyageur avance mieux lorsqu'il n'essaie pas de porter toutes les voix du monde sur ses épaules."
+ const echo=echoFor(present);
+ const echoLine=choose([
+  "L'écho qui accompagne cette lecture est "+echo+". Il traduit la tonalité générale des domaines sélectionnés, sans enfermer ton expérience dans une étiquette.",
+  "Pour cette combinaison de réponses, le Gardien retient "+echo+". C'est une invitation à regarder la situation sous cet angle, et non un verdict."
+ ]);
+ const nuance=choose([
+  "Garde cependant une distinction essentielle : observer un fait, ressentir quelque chose et interpréter une situation sont trois étapes différentes. Elles ne doivent pas être confondues.",
+  "Le cristal rassemble des indices, mais il ne connaît pas tout le contexte. Ton expérience et les faits concrets restent plus importants qu'une formule toute faite.",
+  "Une lecture juste laisse une place au doute raisonnable. Les réponses indiquent des thèmes d'attention, elles ne révèlent pas des intentions cachées ni un avenir certain."
+ ]);
+ const advice=choose([
+  "Mon conseil : choisis un seul élément concret de ce relevé et demande-toi s'il appelle une action simple, un ajustement ou simplement davantage d'observation.",
+  "Mon conseil : conserve ce qui t'aide, aménage ce qui te pèse lorsque c'est possible, et ne te donne pas l'obligation de tout résoudre aujourd'hui.",
+  "Mon conseil : appuie-toi sur les faits vérifiables et avance par petites décisions. Une étape claire vaut mieux qu'une conclusion précipitée.",
+  "Mon conseil : accorde autant de place aux éléments qui te font du bien qu'à ceux qui attirent ton attention. L'équilibre se construit avec les deux."
+ ]);
+ const guard=choose([
+  "Ne transforme pas une répétition en présage et ne prête pas aux autres des intentions que tu ne peux pas connaître.",
+  "Ne laisse pas une seule observation prendre toute la place : le contexte, la durée et les changements comptent aussi.",
+  "Si une situation te préoccupe réellement, vérifie les faits et échange avec une personne de confiance plutôt que de rester seul avec des suppositions."
+ ]);
+ const ending=choose([
+  "Les réponses dessinent un instant ; elles ne décident pas de la suite. Tu gardes la liberté du prochain pas.",
+  "Observe avec lucidité, accueille les nuances et garde ton discernement comme une lanterne.",
+  "Le cristal montre les traces du jour. Le chemin, lui, reste ouvert et t'appartient.",
+  "La sagesse commence lorsque l'on regarde clairement, sans se juger et sans inventer ce que l'on ignore."
+ ]);
+ const lines=[
+  opening,
+  dominant,
+  contrast,
+  concrete,
+  concrete2,
+  relation,
+  distribution,
+  echoLine,
+  nuance,
+  advice,
+  guard,
+  ending
  ];
- const personalExtensions=shuffle(selected.map(x=>"Dans le carnet du jour, « "+x.item+" » rejoint les autres traces. Ce détail prend son sens dans l'ensemble, sans devenir à lui seul une conclusion."));
- const extensionCandidates=shuffle([...personalExtensions,...uniqueCross,...extensionPool,...domainLines,...counselPool,...cautionPool]);
- for(const line of extensionCandidates){if(measures.length>=targetMeasures)break;add(line);}
- while(measures.length<targetMeasures){add("Le Gardien te rappelle que l'observation reste un début de réflexion, jamais une condamnation ni une prédiction.");}
  const sections=["I · LES SIGNES","II · LA SAGESSE","III · LE CHEMIN"];
- const measuresPerSection=targetMeasures/3;
- let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\\n"+targetMeasures+" MESURES · UNE LECTURE DES ONZE PORTES\\n\\n";
+ let out="✧ LE GARDIEN — L'ÉCHO DES SAGES ✧\\n12 MESURES · UNE LECTURE PERSONNALISÉE DES ONZE PORTES\\n\\n";
  for(let s=0;s<3;s++){
   out+=sections[s]+"\\n";
-  for(let i=0;i<measuresPerSection;i++){
-   const n=s*measuresPerSection+i+1;
-   out+=String(n).padStart(2,"0")+" · "+measures[n-1]+"\\n";
-  }
+  for(let i=0;i<4;i++){const n=s*4+i+1;out+=String(n).padStart(2,"0")+" · "+lines[n-1]+"\\n";}
   out+="\\n";
  }
- out+="« "+ending+" »\\n\\n";
- out+="Cette lecture est une création poétique construite à partir des observations choisies. Elle n'est ni une prédiction, ni un diagnostic, ni une vérité cachée sur toi. Garde ce qui résonne ; laisse le reste s'envoler.";
+ out+="Cette lecture est une réflexion poétique construite à partir de tes choix. Elle ne constitue ni une prédiction, ni un diagnostic, ni une vérité cachée sur toi.";
  answer.textContent=out;
 }
 function restartJourney(){for(const k of Object.keys(observations))delete observations[k];currentDoor=0;document.getElementById("finalPanel").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("guardianIntro").style.display="block";document.getElementById("doorPanel").style.display="none";document.querySelector("#guardianIntro h3").textContent="RENCONTRE AVEC LE GARDIEN DU TEMPS";document.getElementById("guardianSpeech").textContent="Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. À la fin, la douzième porte révélera une lecture de tes observations.";const btn=document.querySelector("#guardianIntro button");btn.textContent="COMMENCER LE PARCOURS";btn.onclick=beginJourney;}
