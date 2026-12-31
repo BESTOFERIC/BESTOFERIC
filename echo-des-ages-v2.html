@@ -913,21 +913,21 @@ function prepareAncestralSong(){
   showMessage("LE CRISTAL ATTEND","Le Gardien doit d'abord avoir terminé ses sept mesures. Reprends le parcours et dépose quelques observations.");
   return;
  }
- const blocks=source.split(/\\n(?=\\d{2} · )/).filter(x=>/^\\d{2} · /.test(x));
+ const blocks=source.split(/\n(?=\d{2} · )/).filter(x=>/^\d{2} · /.test(x));
  if(blocks.length!==7){
   showMessage("LE CHANT NE PEUT PAS ENCORE NAÎTRE","Les sept mesures complètes sont nécessaires pour composer le chant ancestral.");
   return;
  }
  const verses=blocks.map((block,index)=>{
-  const lines=block.split("\\n");
-  const heading=lines.shift().replace(/^\\d{2} · /,"").trim();
-  let body=lines.join(" ").replace(/Cette lecture est une interprétation[\\s\\S]*/,"").trim();
+  const lines=block.split("\n");
+  const heading=lines.shift().replace(/^\d{2} · /,"").trim();
+  let body=lines.join(" ").replace(/Cette lecture est une interprétation[\s\S]*/,"").trim();
   const sentences=body.match(/[^.!?]+[.!?]+/g)||[body];
   let excerpt=sentences.slice(0,2).join(" ").trim();
-  if(excerpt.length>330)excerpt=excerpt.slice(0,327).replace(/\\s+\\S*$/,"")+"…";
-  return "[Verse "+(index+1)+"]\\n"+heading+".\\n"+excerpt;
+  if(excerpt.length>330)excerpt=excerpt.slice(0,327).replace(/\s+\S*$/,"")+"…";
+  return "[Verse "+(index+1)+"]\n"+heading+".\n"+excerpt;
  });
- ancestralLyricsCache="[Intro — voix grave, presque murmurée]\\nDans le silence des onze portes,\\nLe cristal recueille les signes du monde…\\n\\n"+verses.join("\\n\\n")+"\\n\\n[Chorus — voix masculine et chœur féminin]\\nLes signes éveillent la réflexion,\\nLa sagesse éclaire le chemin.\\nÀ travers les âges et les saisons,\\nÉcoutons l'écho du monde ancien.\\n\\n[Outro — chœur lointain]\\nLe Gardien ne rend aucun verdict.\\nIl ouvre un chemin de lumière.";
+ ancestralLyricsCache="[Intro — voix grave, presque murmurée]\nDans le silence des onze portes,\nLe cristal recueille les signes du monde…\n\n"+verses.join("\n\n")+"\n\n[Chorus — voix masculine et chœur féminin]\nLes signes éveillent la réflexion,\nLa sagesse éclaire le chemin.\nÀ travers les âges et les saisons,\nÉcoutons l'écho du monde ancien.\n\n[Outro — chœur lointain]\nLe Gardien ne rend aucun verdict.\nIl ouvre un chemin de lumière.";
  document.getElementById("songLyrics").textContent=ancestralLyricsCache;
  document.getElementById("ancestralSong").style.display="block";
  document.getElementById("ancestralSong").scrollIntoView({behavior:"smooth",block:"center"});
@@ -946,7 +946,7 @@ function copyAncestralLyrics(){if(ancestralLyricsCache)copySongText(ancestralLyr
 function copyAncestralStyle(){copySongText(ancestralStylePrompt,"La direction musicale ancestrale est copiée.");}
 function openSunoForAncestralSong(){
  if(!ancestralLyricsCache){prepareAncestralSong();if(!ancestralLyricsCache)return;}
- copySongText(ancestralLyricsCache+"\\n\\nSTYLE MUSICAL : "+ancestralStylePrompt,"Les paroles sont copiées. Colle-les dans Suno, puis ajoute la direction musicale.");
+ copySongText(ancestralLyricsCache+"\n\nSTYLE MUSICAL : "+ancestralStylePrompt,"Les paroles sont copiées. Colle-les dans Suno, puis ajoute la direction musicale.");
  window.open("https://suno.com/create","_blank","noopener");
 }
 function restartJourney(){for(const k of Object.keys(observations))delete observations[k];currentDoor=0;document.getElementById("finalPanel").style.display="none";document.getElementById("finalDoor").style.display="none";document.getElementById("guardianIntro").style.display="block";document.getElementById("doorPanel").style.display="none";document.querySelector("#guardianIntro h3").textContent="RENCONTRE AVEC LE GARDIEN DU TEMPS";document.getElementById("guardianSpeech").textContent="Bienvenue, voyageur. Je vais t'accompagner derrière onze portes. Dans chacune, coche uniquement ce que tu as réellement rencontré ou remarqué dans ton quotidien. À la fin, la douzième porte révélera une lecture de tes observations.";const btn=document.querySelector("#guardianIntro button");btn.textContent="COMMENCER LE PARCOURS";btn.onclick=beginJourney;}
